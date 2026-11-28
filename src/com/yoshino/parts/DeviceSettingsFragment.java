@@ -218,28 +218,6 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
             builder.create().show();
             return true;
         });
-
-        findPreference("pif_update").setOnPreferenceClickListener(preference -> {
-            updatePif(preference);
-            return true;
-        });
-    }
-
-    private void updatePif(Preference pref) {
-        pref.setEnabled(false);
-        pref.setSummary(R.string.updating_pif);
-        new PIFUpdater(pref.getContext(), (String customFileIfNotEqual) -> {
-            pref.setEnabled(true);
-            pref.setSummary("");
-            if (customFileIfNotEqual != null) {
-                new AlertDialog.Builder(pref.getContext())
-                    .setTitle(R.string.pif_config_updated)
-                    .setMessage(getString(R.string.custom_pif_exists, customFileIfNotEqual))
-                    .setPositiveButton(android.R.string.ok, (dialogInterface, i) -> { dialogInterface.dismiss(); })
-                    .create()
-                    .show();
-            }
-        }).execute();
     }
 
     private static int getLowerNetwork(ContentResolver resolver)

@@ -107,15 +107,4 @@
 
     </PreferenceCategory>
 
-    <PreferenceCategory
-        android:key="pif"
-        android:title="@string/PIFheader">
-
-        <Preference
-            android:icon="@drawable/briefcase_download"
-            android:key="pif_update"
-            android:title="@string/update_pif_config_header" />
-
-    </PreferenceCategory>
-
 </PreferenceScreen>
