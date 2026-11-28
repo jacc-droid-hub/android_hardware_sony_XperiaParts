@@ -9,6 +9,8 @@
 #   ro.vendor.xperiaparts.stamina.node=<sysfs node>   [.on=<value> .off=<value>, default 1/0]
 #   ro.vendor.xperiaparts.ultradim.node=<backlight full-scale current node>
 #   vendor.ultra_dim.default=<normal value>  vendor.ultra_dim.low=<dimmed value>
+# XperiaParts sets persist.sys.touch.glove_mode and sys.xperiaparts.{stamina,ultradim}, and
+# init.xperiaparts.rc writes them to the nodes.
 # Devices whose modem uses Sony's *_tar.mbn configs (yoshino, nile) also add
 # CustomizationSelector to PRODUCT_PACKAGES for the modem switcher.
 

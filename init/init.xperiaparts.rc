@@ -1,12 +1,13 @@
 # XperiaParts: apply the touch and backlight settings to the nodes the device declares.
 # Each device sets the ro.vendor.xperiaparts.*.node props it supports; XperiaParts hides the rest.
-# This runs as vendor_init, which may write any sysfs node.
+# XperiaParts sets the system-owned values below; this runs as vendor_init, which may read them and
+# write any sysfs node.
 
 on property:sys.boot_completed=1 && property:persist.sys.touch.glove_mode=*
     write ${ro.vendor.xperiaparts.glove.node} ${persist.sys.touch.glove_mode}
 
-on property:sys.boot_completed=1 && property:vendor.smartstamina.touchreport=*
-    write ${ro.vendor.xperiaparts.stamina.node} ${vendor.smartstamina.touchreport}
+on property:sys.boot_completed=1 && property:sys.xperiaparts.stamina=*
+    write ${ro.vendor.xperiaparts.stamina.node} ${sys.xperiaparts.stamina}
 
-on property:sys.boot_completed=1 && property:vendor.ultra_dim.current=*
-    write ${ro.vendor.xperiaparts.ultradim.node} ${vendor.ultra_dim.current}
+on property:sys.boot_completed=1 && property:sys.xperiaparts.ultradim=*
+    write ${ro.vendor.xperiaparts.ultradim.node} ${sys.xperiaparts.ultradim}

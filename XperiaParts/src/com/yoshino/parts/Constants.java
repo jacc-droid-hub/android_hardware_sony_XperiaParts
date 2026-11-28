@@ -27,7 +27,9 @@ public class Constants {
     public static final String GLOVE_OFF_PROP = "ro.vendor.xperiaparts.glove.off";
 
     public static final String SMART_STAMINA_MODE = "smart_stamina_mode";
-    public static final String SMART_STAMINA_PROP = "vendor.smartstamina.touchreport";
+    // Set by XperiaParts (system), applied by init.xperiaparts.rc. System-owned so devices that
+    // launched with Q (compatible_property_only) allow it too.
+    public static final String SMART_STAMINA_PROP = "sys.xperiaparts.stamina";
     public static final String SMART_STAMINA_NODE_PROP = "ro.vendor.xperiaparts.stamina.node";
     public static final String SMART_STAMINA_ON_PROP = "ro.vendor.xperiaparts.stamina.on";
     public static final String SMART_STAMINA_OFF_PROP = "ro.vendor.xperiaparts.stamina.off";
@@ -42,7 +44,7 @@ public class Constants {
     public static final String ULTRA_DIM = "ultra_dim";
     public static final String ULTRA_DIM_DEFAULT_PROP = "vendor.ultra_dim.default";
     public static final String ULTRA_DIM_LOW_PROP = "vendor.ultra_dim.low";
-    public static final String ULTRA_DIM_CURRENT_PROP = "vendor.ultra_dim.current";
+    public static final String ULTRA_DIM_CURRENT_PROP = "sys.xperiaparts.ultradim";
     public static final String ULTRA_DIM_NODE_PROP = "ro.vendor.xperiaparts.ultradim.node";
 
     public static final String CS_PACKAGE_NAME = "com.sonymobile.customizationselector";
