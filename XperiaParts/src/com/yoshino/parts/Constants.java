@@ -20,9 +20,17 @@ public class Constants {
 
     public static final String GLOVE_MODE = "glove_mode";
     public static final String GLOVE_PROP = "persist.sys.touch.glove_mode";
+    // Set by the device when it has a glove mode node (see xperiaparts.rc). The values
+    // written for on/off default to "1"/"0".
+    public static final String GLOVE_NODE_PROP = "ro.vendor.xperiaparts.glove.node";
+    public static final String GLOVE_ON_PROP = "ro.vendor.xperiaparts.glove.on";
+    public static final String GLOVE_OFF_PROP = "ro.vendor.xperiaparts.glove.off";
 
     public static final String SMART_STAMINA_MODE = "smart_stamina_mode";
     public static final String SMART_STAMINA_PROP = "vendor.smartstamina.touchreport";
+    public static final String SMART_STAMINA_NODE_PROP = "ro.vendor.xperiaparts.stamina.node";
+    public static final String SMART_STAMINA_ON_PROP = "ro.vendor.xperiaparts.stamina.on";
+    public static final String SMART_STAMINA_OFF_PROP = "ro.vendor.xperiaparts.stamina.off";
 
     public static final String CS_LOG = "cs_log";
     public static final String CS_STATUS = "cs_status";
@@ -35,4 +43,7 @@ public class Constants {
     public static final String ULTRA_DIM_DEFAULT_PROP = "vendor.ultra_dim.default";
     public static final String ULTRA_DIM_LOW_PROP = "vendor.ultra_dim.low";
     public static final String ULTRA_DIM_CURRENT_PROP = "vendor.ultra_dim.current";
+    public static final String ULTRA_DIM_NODE_PROP = "ro.vendor.xperiaparts.ultradim.node";
+
+    public static final String CS_PACKAGE_NAME = "com.sonymobile.customizationselector";
 }

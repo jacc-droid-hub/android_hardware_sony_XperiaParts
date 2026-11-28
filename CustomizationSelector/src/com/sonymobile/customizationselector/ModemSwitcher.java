@@ -160,6 +160,21 @@ public class ModemSwitcher {
         return Arrays.copyOf(mCachedModemConfigurations, mCachedModemConfigurations.length);
     }
 
+    /** Full path of the config the "default" symlink points to, or null if there is none. */
+    public static String getDefaultModemConfig() {
+        File def = new File(MODEM_FS_PATH, DEFAULT_MODEM);
+        try {
+            if (!def.exists())
+                return null;
+            File target = def.getCanonicalFile();
+            if (target.getName().equals(DEFAULT_MODEM))
+                return null;
+            return MODEM_FS_PATH + target.getName();
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
     public static String getCurrentModemConfig() throws IOException {
         ModemStatus modemStatus = readModemAndStatus();
         if (modemStatus == null || !modemStatus.success)

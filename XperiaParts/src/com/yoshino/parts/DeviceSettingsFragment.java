@@ -30,7 +30,6 @@ import androidx.preference.SwitchPreference;
 import static com.yoshino.parts.Constants.*;
 
 public class DeviceSettingsFragment extends PreferenceFragment implements Preference.OnPreferenceChangeListener {
-    private static final String CS_PACKAGE_NAME = "com.sonymobile.customizationselector";
     private static final String PREF_EXTRA_KEY = "pref";
     private static final int PREF_IMS = 0;
     private static final int PREF_REAPPLY_MODEM = 1;
@@ -43,6 +42,14 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
     public void onCreatePreferences(Bundle bundle, String key) {
         addPreferencesFromResource(R.xml.device_settings);
 
+        // Hide what this device doesn't have.
+        if (!Features.hasGloveMode())
+            findPreference(GLOVE_MODE).setVisible(false);
+        if (!Features.hasSmartStamina())
+            findPreference(SMART_STAMINA_MODE).setVisible(false);
+        if (!Features.hasGloveMode() && !Features.hasSmartStamina())
+            findPreference("g").setVisible(false);
+
         final SwitchPreference glovePref = findPreference(GLOVE_MODE);
         assert glovePref != null;
         glovePref.setChecked(Settings.System.getInt(glovePref.getContext().getContentResolver(), GLOVE_MODE, 0) == 1);
@@ -52,6 +59,12 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
         assert smartStaminPref != null;
         smartStaminPref.setChecked(Settings.System.getInt(smartStaminPref.getContext().getContentResolver(), SMART_STAMINA_MODE, 0) == 1);
         smartStaminPref.setOnPreferenceChangeListener(this);
+
+        if (!Features.hasCustomizationSelector(getContext())) {
+            // The modem switcher and IMS options all live in CustomizationSelector.
+            getPreferenceScreen().removePreference(findPreference("cs"));
+            return;
+        }
 
         final SwitchPreference notificationPref = findPreference(CS_NOTIFICATION);
         assert notificationPref != null;
@@ -166,10 +179,10 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
         boolean enabled = (boolean) o;
         switch (preference.getKey()) {
             case GLOVE_MODE:
-                SystemProperties.set(GLOVE_PROP, (boolean) o ? "1" : "0");
+                SystemProperties.set(GLOVE_PROP, Features.gloveValue((boolean) o));
                 break;
             case SMART_STAMINA_MODE:
-                SystemProperties.set(SMART_STAMINA_PROP, (boolean) o ? "1" : "0");
+                SystemProperties.set(SMART_STAMINA_PROP, Features.smartStaminaValue((boolean) o));
                 break;
             case CS_NOTIFICATION:
                 break;

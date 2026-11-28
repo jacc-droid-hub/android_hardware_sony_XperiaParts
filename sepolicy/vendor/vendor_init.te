@@ -1,0 +1,3 @@
+# init.xperiaparts.rc expands these when writing the nodes
+get_prop(vendor_init, vendor_xperiaparts_config_prop)
+get_prop(vendor_init, vendor_xperiaparts_prop)

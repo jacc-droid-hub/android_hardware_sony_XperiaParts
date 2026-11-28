@@ -1,0 +1,4 @@
+# Device configuration for XperiaParts (ro.vendor.xperiaparts.*)
+type vendor_xperiaparts_config_prop, property_type;
+# Values XperiaParts sets for init.xperiaparts.rc to apply
+type vendor_xperiaparts_prop, property_type;

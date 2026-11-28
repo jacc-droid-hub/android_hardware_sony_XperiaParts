@@ -45,7 +45,7 @@ public class QSUltraDim extends TileService {
     /// Init after Boot
     public static void init(Context context) {
         readConfigProperties();
-        if (isEnabled(context) && defaultValue > 0)
+        if (isEnabled(context) && Features.hasUltraDim())
             setValue(context, true);
     }
 
@@ -74,7 +74,7 @@ public class QSUltraDim extends TileService {
     @Override
     public void onStartListening() {
         readConfigProperties();
-        mIsSupported = defaultValue > 0;
+        mIsSupported = Features.hasUltraDim();
         updateTile(isEnabled());
     }
 }

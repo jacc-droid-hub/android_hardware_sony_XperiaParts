@@ -33,11 +33,15 @@ public class BootReceiver extends BroadcastReceiver {
         if (context == null)
             return;
 
-        boolean isGloveModeEnabled = Settings.System.getInt(context.getContentResolver(), GLOVE_MODE, 0) == 1;
-        SystemProperties.set(GLOVE_PROP, isGloveModeEnabled ? "1" : "0");
+        if (Features.hasGloveMode()) {
+            boolean isGloveModeEnabled = Settings.System.getInt(context.getContentResolver(), GLOVE_MODE, 0) == 1;
+            SystemProperties.set(GLOVE_PROP, Features.gloveValue(isGloveModeEnabled));
+        }
 
-        boolean isSmartStaminaModeEnabled = Settings.System.getInt(context.getContentResolver(), SMART_STAMINA_MODE, 0) == 1;
-        SystemProperties.set(SMART_STAMINA_PROP, isSmartStaminaModeEnabled ? "1" : "0");
+        if (Features.hasSmartStamina()) {
+            boolean isSmartStaminaModeEnabled = Settings.System.getInt(context.getContentResolver(), SMART_STAMINA_MODE, 0) == 1;
+            SystemProperties.set(SMART_STAMINA_PROP, Features.smartStaminaValue(isSmartStaminaModeEnabled));
+        }
 
         QSUltraDim.init(context);
     }

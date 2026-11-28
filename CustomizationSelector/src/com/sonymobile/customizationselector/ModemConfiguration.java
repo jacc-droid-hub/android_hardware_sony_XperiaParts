@@ -11,6 +11,10 @@ public class ModemConfiguration {
 
     public static final String MODEM_APPENDIX = "_tar.mbn";
     public static final String SAVED_MODEM_CONFIG = "saved_config";
+    private static final String[] FALLBACK_SUFFIXES = {
+            "_ir51_ir92_ims" + MODEM_APPENDIX,
+            "_ir92_ims" + MODEM_APPENDIX,
+    };
 
     private final ModemSwitcher mModemSwitcher = new ModemSwitcher();
     private final SharedPreferences mPreference;
@@ -29,16 +33,43 @@ public class ModemConfiguration {
 
         if (availableModemConfigurations.length > 0) {
             CSLog.d(TAG, "getModemConfiguration - Finding modem with suffix: " + modemToFind);
-            modemConfig = availableModemConfigurations[0];
-            for (String m : availableModemConfigurations) {
-                if (m.endsWith(modemToFind)) {
-                    modemConfig = m;
-                    break;
+            modemConfig = null;
+            if (!variant.isEmpty()) {
+                for (String m : availableModemConfigurations) {
+                    if (m.endsWith(modemToFind)) {
+                        modemConfig = m;
+                        break;
+                    }
                 }
+            }
+            if (modemConfig == null) {
+                modemConfig = getFallbackModemConfiguration(availableModemConfigurations);
+                CSLog.d(TAG, "getModemConfiguration - No config for '" + variant + "', using fallback " + modemConfig);
             }
         }
         CSLog.d(TAG, "modemConfiguration: " + modemConfig);
         return modemConfig;
+    }
+
+    /**
+     * Config to use when none matches the SIM: the generic GSMA IR.51/IR.92 (VoLTE) profile if
+     * the device has one, else the config the device marks as "default", else the first one.
+     */
+    private String getFallbackModemConfiguration(String[] configs) {
+        for (String suffix : FALLBACK_SUFFIXES) {
+            for (String m : configs) {
+                if (m.endsWith(suffix))
+                    return m;
+            }
+        }
+        String defaultConfig = ModemSwitcher.getDefaultModemConfig();
+        if (defaultConfig != null) {
+            for (String m : configs) {
+                if (m.equals(defaultConfig))
+                    return m;
+            }
+        }
+        return configs[0];
     }
 
     public String getModemConfigurationNeeded(String variant) {

@@ -1,0 +1,3 @@
+# XperiaParts (android.uid.system)
+get_prop(system_app, vendor_xperiaparts_config_prop)
+set_prop(system_app, vendor_xperiaparts_prop)
