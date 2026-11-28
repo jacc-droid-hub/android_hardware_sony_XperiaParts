@@ -122,7 +122,13 @@ public class Configurator {
         if (anythingChangedSinceLastEvaluation()) {
             if (mBundle != null) {
                 String simID = mBundle.getString(KEY_SIM_ID, "");
-                SystemProperties.set(PROP_SIM_CONFIG_ID, simID);
+                // Informational for Sony's carrier config. Devices whose policy doesn't let the
+                // phone process set it (compatible_property_only) just skip it.
+                try {
+                    SystemProperties.set(PROP_SIM_CONFIG_ID, simID);
+                } catch (RuntimeException e) {
+                    CSLog.w(TAG, "Could not set " + PROP_SIM_CONFIG_ID + ": " + e.getMessage());
+                }
 
                 mModem = evaluateModem(mBundle.getString(KEY_MODEM, ""));
                 mConfigId = evaluateCarrierConfigId(mBundle.getString(KEY_CONFIG_ID));
