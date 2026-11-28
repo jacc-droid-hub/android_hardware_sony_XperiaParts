@@ -23,11 +23,9 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.os.SystemProperties;
 import android.provider.Settings;
-import android.telephony.TelephonyManager;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragment;
 import androidx.preference.SwitchPreference;
-import com.android.internal.telephony.RILConstants;
 
 import static com.yoshino.parts.Constants.*;
 
@@ -77,63 +75,6 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
             preference.getContext().startActivity(make_CS_ActivityIntent("ModemSwitcherActivity"));
             return true;
         });
-
-        final Preference slotPref = findPreference(NS_SLOT);
-        final SwitchPreference nsService = findPreference(NS_SERVICE);
-        final Preference nsLowerNetwork = findPreference(NS_LOWER_NETWORK);
-        if (slotPref != null && nsService != null) {
-            if (getContext().getSystemService(TelephonyManager.class).getPhoneCount() > 1) {
-                slotPref.setVisible(true);
-
-                int slot = Settings.System.getInt(slotPref.getContext().getContentResolver(), NS_SLOT, -1);
-                slotPref.setSummary(slotPref.getContext().getString(R.string.sim_slot_summary) + (slot == -1 ? " INVALID" : " " + (slot + 1)));
-
-                slotPref.setOnPreferenceClickListener(preference -> {
-                    final ContentResolver resolver = preference.getContext().getContentResolver();
-                    int nSlot = Settings.System.getInt(resolver, NS_SLOT, -1);
-                    switch (nSlot) {
-                        case 0:
-                            Settings.System.putInt(resolver, NS_SLOT, 1);
-                            slotPref.setSummary(slotPref.getContext().getString(R.string.sim_slot_summary) + " 2");
-                            nsService.setEnabled(true);
-                            break;
-                        case 1:
-                            Settings.System.putInt(resolver, NS_SLOT, -1);
-                            slotPref.setSummary(slotPref.getContext().getString(R.string.sim_slot_summary) + " INVALID");
-                            nsService.setEnabled(false);
-                            break;
-                        case -1:
-                            Settings.System.putInt(resolver, NS_SLOT, 0);
-                            slotPref.setSummary(slotPref.getContext().getString(R.string.sim_slot_summary) + " 1");
-                            nsService.setEnabled(true);
-                            break;
-                    }
-                    return true;
-                });
-
-                nsService.setEnabled(slot != -1);
-            } else {
-                slotPref.setVisible(false);
-                nsService.setEnabled(true);
-            }
-            nsService.setChecked(Settings.System.getInt(nsService.getContext().getContentResolver(), NS_SERVICE, 0) == 1);
-            nsService.setOnPreferenceChangeListener(this);
-
-            updateLowerNetworkPref(nsLowerNetwork, nsService.isChecked());
-            nsLowerNetwork.setOnPreferenceClickListener(preference -> {
-                final ContentResolver resolver = preference.getContext().getContentResolver();
-                int network = getLowerNetwork(resolver);
-                if (network == RILConstants.NETWORK_MODE_WCDMA_PREF)
-                    network = RILConstants.NETWORK_MODE_GSM_ONLY;
-                else if (network == RILConstants.NETWORK_MODE_GSM_ONLY)
-                    network = RILConstants.NETWORK_MODE_GSM_UMTS;
-                else
-                    network = RILConstants.NETWORK_MODE_WCDMA_PREF;
-                Settings.System.putInt(resolver, NS_LOWER_NETWORK, network);
-                updateLowerNetworkPref(preference, true);
-                return true;
-            });
-        }
 
         final SwitchPreference imsPref = findPreference(CS_IMS);
         assert imsPref != null;
@@ -220,30 +161,6 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
         });
     }
 
-    private static int getLowerNetwork(ContentResolver resolver)
-    {
-        return Settings.System.getInt(resolver, NS_LOWER_NETWORK, RILConstants.NETWORK_MODE_WCDMA_PREF);
-    }
-
-    private static String getNetworkName(int network) {
-        switch (network) {
-            case RILConstants.NETWORK_MODE_GSM_ONLY:
-                return "2G";
-            case RILConstants.NETWORK_MODE_WCDMA_PREF:
-                return "3G";
-            case RILConstants.NETWORK_MODE_GSM_UMTS:
-                return "2G/3G";
-            default:
-                return "N/A";
-        }
-    }
-
-    private static void updateLowerNetworkPref(Preference lnPref, boolean enabled) {
-        int network = getLowerNetwork(lnPref.getContext().getContentResolver());
-        lnPref.setSummary(lnPref.getContext().getString(R.string.lower_network_summary) + getNetworkName(network));
-        lnPref.setEnabled(enabled);
-    }
-
     @Override
     public boolean onPreferenceChange(Preference preference, Object o) {
         boolean enabled = (boolean) o;
@@ -255,9 +172,6 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
                 SystemProperties.set(SMART_STAMINA_PROP, (boolean) o ? "1" : "0");
                 break;
             case CS_NOTIFICATION:
-                break;
-            case NS_SERVICE:
-                updateLowerNetworkPref(findPreference(NS_LOWER_NETWORK), enabled);
                 break;
             default:
                 return false;

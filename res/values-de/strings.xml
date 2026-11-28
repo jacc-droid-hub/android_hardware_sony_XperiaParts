@@ -22,7 +22,6 @@
     <string name="glove_mode_summary">Ermöglicht, auf Berührungen des Bildschirms mit Handschuhen zu reagieren</string>
     <string name="smart_stamina_mode">Smart-Stamina-Modus</string>
     <string name="smart_stamina_summary">Erhöht den Zeitraum, in dem der Clearpad-Treiber nach neuen Eingaben sucht</string>
-    <string name="network_switcher">Netzwerk-Switcher</string>
     <string name="status">Status</string>
     <string name="sony_modem_notification">Sony Modem Benachrichtigung</string>
     <string name="sony_modem_notification_summary">Benachrichtigung beim Booten anzeigen</string>
@@ -30,12 +29,6 @@
     <string name="customization_selector">Customization Selector</string>
     <string name="modem_switcher_activity">Modem-Switcher Einstellungen</string>
     <string name="modem_switcher_activity_summary">Wählen Sie Ihr providerspezifische Modem, wenn das falsche Modem verwendet wird</string>
-    <string name="network_switcher_service">Service</string>
-    <string name="ns_summary">Wenn Ihre SIM-Karte nicht funktioniert, bis Sie zu einem schwächeren Netzwerkmodus (wie 3G) wechseln, aktivieren Sie diesen Dienst, der dies automatisch für Sie erledigt.\nEr startet Ihr Gerät mit 3G und wechselt zu LTE (je nach Voreinstellung, wenn LTE aktiviert wurde), nachdem die SIM-Karte betriebsbereit ist.</string>
-    <string name="lower_network">Schwächeres Netzwerk</string>
-    <string name="lower_network_summary">Wählen Sie das Netzwerk aus, zu dem der Dienst vorübergehend wechseln soll.\nAusgewählt:</string>
-    <string name="sim_slot">SIM-Steckplatz</string>
-    <string name="sim_slot_summary">Wählen Sie den SIM-Steckplatz aus, für den der Netzwerk-Switcher verwendet werden soll.\nAusgewählter Steckplatz:</string>
     <string name="ims_title">IMS-Funktionen</string>
     <string name="ims_summary">Aktiviert IMS-Funktionen wie VoLTE, VoWiFi und ViLTE,<b> wenn möglich</b> .</string>
     <string name="modem_title">Reset Modem</string>
