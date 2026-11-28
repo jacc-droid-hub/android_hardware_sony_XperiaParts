@@ -88,9 +88,6 @@
             android:name="com.sonymobile.customizationselector.DSDataSubContentJob"
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
-        <service
-            android:name="com.sonymobile.customizationselector.NS.NetworkSwitcher"
-            android:enabled="true" />
 
         <receiver android:name="com.sonymobile.customizationselector.EventReceiver">
             <intent-filter android:priority="999">
@@ -104,12 +101,6 @@
             </intent-filter>
         </receiver>
         <receiver android:name="com.sonymobile.customizationselector.NotificationReceiver" />
-        <receiver android:name="com.sonymobile.customizationselector.NS.NSBootReceiver">
-            <intent-filter android:priority="999">
-                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
-                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
-            </intent-filter>
-        </receiver>
         <receiver android:name="com.sonymobile.customizationselector.PreferenceReceiver"
               android:enabled="true"
               android:exported="true"/>

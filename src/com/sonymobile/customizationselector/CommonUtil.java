@@ -80,25 +80,6 @@ public class CommonUtil {
         return getDefaultSubId(context) == subID;
     }
 
-    public static int getSimSlotIndex(Context context, int defaultIdx) {
-        if (CommonUtil.isDualSim(context))
-            return Settings.System.getInt(context.getContentResolver(), "ns_slot", defaultIdx);
-        else
-            return 0;
-    }
-
-    public static int getSimSlotIndex(Context context) {
-        return getSimSlotIndex(context, 0);
-    }
-
-    /**
-     * Get the subscription IDs based on phone count and sim status.
-     */
-    public static int getSubID(Context context) {
-        int[] subs = SubscriptionManager.getSubId(getSimSlotIndex(context));
-        return subs == null ? SubscriptionManager.INVALID_SUBSCRIPTION_ID : subs[0];
-    }
-
     public static boolean isDirectBootEnabled() {
         return StorageManager.isFileEncryptedNativeOrEmulated();
     }
