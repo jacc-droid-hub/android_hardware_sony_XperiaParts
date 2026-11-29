@@ -3,9 +3,7 @@ package com.yoshino.parts;
 import android.content.Context;
 import android.graphics.Point;
 import android.os.RemoteException;
-import android.os.SystemProperties;
 import android.os.UserHandle;
-import android.provider.Settings;
 import android.util.Log;
 import android.view.Display;
 import android.view.IWindowManager;
@@ -17,16 +15,9 @@ import java.util.List;
 import static com.yoshino.parts.Constants.*;
 
 /**
- * Panel refresh rate (for devices that declare a node for it) and render resolution.
- *
- * Refresh rate: ro.vendor.xperiaparts.fps.node is the panel's rate node and
- * ro.vendor.xperiaparts.fps.values lists what to offer, as "<Hz>" or "<Hz>=<value to write>"
- * (comma separated). ro.vendor.xperiaparts.fps.default is the panel's normal rate. XperiaParts
- * sets sys.xperiaparts.fps and init.xperiaparts.rc writes it to the node.
- *
  * Render resolution: the system renders at a lower resolution and the display hardware scales it
  * up to the panel, with the density scaled to match so everything keeps its size. This lightens
- * the GPU's load; it doesn't change what refresh rates the panel can do.
+ * the GPU's load.
  */
 public final class DisplayModes {
 
@@ -37,64 +28,6 @@ public final class DisplayModes {
     private static final int[] RENDER_WIDTHS = { 900, 750, 720, 640, 540 };
 
     private DisplayModes() {}
-
-    // ---- Refresh rate ----
-
-    public static boolean hasRefreshRate() {
-        return !SystemProperties.get(FPS_NODE_PROP, "").isEmpty()
-                && !SystemProperties.get(FPS_VALUES_PROP, "").isEmpty();
-    }
-
-    public static int defaultRefreshRate() {
-        return SystemProperties.getInt(FPS_DEFAULT_PROP, 60);
-    }
-
-    /** The offered rates, in Hz, in the order the device lists them. */
-    public static List<Integer> refreshRates() {
-        final List<Integer> rates = new ArrayList<>();
-        for (String entry : SystemProperties.get(FPS_VALUES_PROP, "").split(",")) {
-            try {
-                rates.add(Integer.parseInt(entry.split("=", 2)[0].trim()));
-            } catch (NumberFormatException e) {
-                Log.w(TAG, "Bad " + FPS_VALUES_PROP + " entry: " + entry);
-            }
-        }
-        return rates;
-    }
-
-    /** What to write to the node for a rate: the "=value" part, or the rate itself. */
-    private static String nodeValue(int hz) {
-        for (String entry : SystemProperties.get(FPS_VALUES_PROP, "").split(",")) {
-            final String[] parts = entry.split("=", 2);
-            if (parts[0].trim().equals(String.valueOf(hz)))
-                return parts.length > 1 ? parts[1].trim() : String.valueOf(hz);
-        }
-        return String.valueOf(hz);
-    }
-
-    public static int savedRefreshRate(Context context) {
-        return Settings.System.getInt(context.getContentResolver(), REFRESH_RATE,
-                defaultRefreshRate());
-    }
-
-    /** Applies a rate to the panel without saving it. */
-    public static void applyRefreshRate(int hz) {
-        Log.i(TAG, "Refresh rate " + hz + " Hz");
-        SystemProperties.set(FPS_PROP, nodeValue(hz));
-    }
-
-    public static void saveRefreshRate(Context context, int hz) {
-        Settings.System.putInt(context.getContentResolver(), REFRESH_RATE, hz);
-    }
-
-    /** At boot: apply the saved rate if it isn't the panel's normal one. */
-    public static void restoreRefreshRate(Context context) {
-        if (!hasRefreshRate())
-            return;
-        final int hz = savedRefreshRate(context);
-        if (hz != defaultRefreshRate() && refreshRates().contains(hz))
-            applyRefreshRate(hz);
-    }
 
     // ---- Render resolution ----
 

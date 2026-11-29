@@ -68,7 +68,6 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
         smartStaminPref.setOnPreferenceChangeListener(this);
 
         setUpMcfgModem();
-        setUpRefreshRate();
         setUpRenderResolution();
 
         findPreference(BUGREPORT_CAPTURE).setOnPreferenceClickListener(preference -> {
@@ -281,85 +280,6 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
         findPreference("mcfg_status").setSummary(McfgModem.statusText(getContext()));
         final ListPreference pref = findPreference("mcfg_config");
         pref.setSummary(getString(R.string.modem_config_summary, pref.getEntry()));
-    }
-
-    private static final int REFRESH_RATE_CONFIRM_SECONDS = 15;
-
-    private void setUpRefreshRate() {
-        final ListPreference pref = findPreference(REFRESH_RATE);
-        if (!DisplayModes.hasRefreshRate()) {
-            pref.setVisible(false);
-            return;
-        }
-        final List<Integer> rates = DisplayModes.refreshRates();
-        final int defaultRate = DisplayModes.defaultRefreshRate();
-        final CharSequence[] entries = new CharSequence[rates.size()];
-        final CharSequence[] values = new CharSequence[rates.size()];
-        for (int i = 0; i < rates.size(); i++) {
-            final int hz = rates.get(i);
-            entries[i] = getString(hz == defaultRate ? R.string.refresh_rate_entry_default
-                    : R.string.refresh_rate_entry, hz);
-            values[i] = String.valueOf(hz);
-        }
-        pref.setEntries(entries);
-        pref.setEntryValues(values);
-        pref.setValue(String.valueOf(DisplayModes.savedRefreshRate(getContext())));
-        updateRefreshRateSummary(pref);
-        pref.setOnPreferenceChangeListener((preference, newValue) -> {
-            final int previous = DisplayModes.savedRefreshRate(getContext());
-            final int hz = Integer.parseInt((String) newValue);
-            if (hz == previous)
-                return true;
-            DisplayModes.applyRefreshRate(hz);
-            confirmRefreshRate(pref, hz, previous);
-            return false;  // set once confirmed
-        });
-    }
-
-    private void updateRefreshRateSummary(ListPreference pref) {
-        pref.setSummary(getString(R.string.refresh_rate_summary, pref.getEntry()));
-    }
-
-    // A rate the panel can't take can leave the screen unreadable, so it only sticks once
-    // confirmed, and goes back by itself otherwise.
-    private void confirmRefreshRate(ListPreference pref, int hz, int previous) {
-        final AlertDialog dialog = new AlertDialog.Builder(getContext())
-                .setTitle(R.string.refresh_rate_confirm_title)
-                .setMessage(getString(R.string.refresh_rate_confirm_message, previous,
-                        REFRESH_RATE_CONFIRM_SECONDS))
-                .setCancelable(false)
-                .setPositiveButton(R.string.refresh_rate_keep, null)
-                .setNegativeButton(R.string.refresh_rate_revert, null)
-                .create();
-        final CountDownTimer timer = new CountDownTimer(REFRESH_RATE_CONFIRM_SECONDS * 1000L, 1000) {
-            @Override
-            public void onTick(long left) {
-                dialog.setMessage(getString(R.string.refresh_rate_confirm_message, previous,
-                        (int) Math.ceil(left / 1000.0)));
-            }
-
-            @Override
-            public void onFinish() {
-                DisplayModes.applyRefreshRate(previous);
-                dialog.dismiss();
-            }
-        };
-        dialog.setOnShowListener(d -> {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-                timer.cancel();
-                DisplayModes.saveRefreshRate(getContext(), hz);
-                pref.setValue(String.valueOf(hz));
-                updateRefreshRateSummary(pref);
-                dialog.dismiss();
-            });
-            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener(v -> {
-                timer.cancel();
-                DisplayModes.applyRefreshRate(previous);
-                dialog.dismiss();
-            });
-        });
-        dialog.show();
-        timer.start();
     }
 
     private void setUpRenderResolution() {
