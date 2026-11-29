@@ -11,8 +11,8 @@
 #   vendor.ultra_dim.default=<normal value>  vendor.ultra_dim.low=<dimmed value>
 # XperiaParts sets persist.sys.touch.glove_mode and sys.xperiaparts.{stamina,ultradim}, and
 # init.xperiaparts.rc writes them to the nodes.
-# Devices whose modem uses Sony's *_tar.mbn configs (yoshino, nile) also add
-# CustomizationSelector to PRODUCT_PACKAGES for the modem switcher.
+# Devices whose modem uses Sony's *_tar.mbn configs (yoshino, nile) also inherit
+# hardware/sony/XperiaParts/CustomizationSelector/customizationselector.mk for the modem switcher.
 
 PRODUCT_PACKAGES += \
     XperiaParts \
