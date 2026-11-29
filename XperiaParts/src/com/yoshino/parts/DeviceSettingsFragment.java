@@ -16,16 +16,20 @@
 package com.yoshino.parts;
 
 import android.app.AlertDialog;
+import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.graphics.Point;
 import android.os.Bundle;
 import android.os.CountDownTimer;
+import android.os.Handler;
 import android.os.PowerManager;
 import android.os.SystemProperties;
 import android.provider.Settings;
+import android.telephony.CarrierConfigManager;
 import android.widget.Toast;
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
@@ -43,6 +47,39 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
 
     private Intent make_CS_ActivityIntent(String className) {
         return new Intent().setClassName(CS_PACKAGE_NAME, CS_PACKAGE_NAME + "." + className);
+    }
+
+    // Keeps the MCFG status current while the page is open: a SIM change updates ModemConfig's
+    // props a moment after the broadcast, so refresh again shortly after each one
+    private final Handler mHandler = new Handler();
+    private final Runnable mRefreshMcfg = this::updateMcfgSummaries;
+    private final BroadcastReceiver mSimReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            updateMcfgSummaries();
+            mHandler.removeCallbacks(mRefreshMcfg);
+            mHandler.postDelayed(mRefreshMcfg, 2000);
+        }
+    };
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (!McfgModem.isSupported() && !QcomModem.isSupported())
+            return;
+        updateMcfgSummaries();
+        final IntentFilter filter = new IntentFilter("android.intent.action.SIM_STATE_CHANGED");
+        filter.addAction(CarrierConfigManager.ACTION_CARRIER_CONFIG_CHANGED);
+        getContext().registerReceiver(mSimReceiver, filter);
+    }
+
+    @Override
+    public void onPause() {
+        if (McfgModem.isSupported() || QcomModem.isSupported()) {
+            getContext().unregisterReceiver(mSimReceiver);
+            mHandler.removeCallbacks(mRefreshMcfg);
+        }
+        super.onPause();
     }
 
     @Override
@@ -232,6 +269,13 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
     }
 
     private void setUpMcfgModem() {
+        if (QcomModem.isSupported()) {
+            // The modem picks its profile itself: status only
+            findPreference("mcfg_config").setVisible(false);
+            findPreference(McfgModem.NOTIFICATION).setVisible(false);
+            findPreference("mcfg_status").setSummary(R.string.modem_status_loading);
+            return;
+        }
         if (!McfgModem.isSupported()) {
             findPreference("modem_mcfg").setVisible(false);
             return;
@@ -277,6 +321,16 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
     }
 
     private void updateMcfgSummaries() {
+        if (getContext() == null)
+            return;
+        if (QcomModem.isSupported()) {
+            QcomModem.readStatus(getContext(), text -> {
+                final Preference status = findPreference("mcfg_status");
+                if (status != null && isAdded())
+                    status.setSummary(text);
+            });
+            return;
+        }
         findPreference("mcfg_status").setSummary(McfgModem.statusText(getContext()));
         final ListPreference pref = findPreference("mcfg_config");
         pref.setSummary(getString(R.string.modem_config_summary, pref.getEntry()));

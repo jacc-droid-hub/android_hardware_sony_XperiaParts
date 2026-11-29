@@ -26,11 +26,15 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <!-- Reboot to apply a forced modem config -->
     <uses-permission android:name="android.permission.REBOOT" />
+    <!-- Qualcomm's RIL hook, for the modem status on devices that use it (signature|system) -->
+    <uses-permission android:name="com.qualcomm.permission.USE_QCRIL_MSG_TUNNEL" />
 
     <application
         android:directBootAware="true"
         android:label="@string/app_name"
         android:theme="@style/DeviceSettingsTheme">
+
+        <uses-library android:name="com.qualcomm.qcrilhook" android:required="false" />
 
         <activity
                 android:name=".DeviceSettingsActivity"

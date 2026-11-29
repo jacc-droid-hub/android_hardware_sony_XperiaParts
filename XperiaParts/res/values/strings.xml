@@ -47,6 +47,11 @@
     <string name="modem_status_summary">Active profile: %1$s\nSIM config: %2$s\nSelection: %3$s</string>
     <string name="modem_notification">Modem status notification</string>
     <string name="modem_notification_summary">Show the active modem config after boot</string>
+    <string name="modem_status_loading">Reading from the modem…</string>
+    <string name="modem_status_unavailable">unavailable</string>
+    <string name="modem_status_radio_off">unknown (radio off)</string>
+    <string name="modem_status_slot">SIM %1$d:</string>
+    <string name="modem_status_qcom_auto">Selection: automatic, by the modem from the SIM</string>
     <string name="modem_status_none">none</string>
     <string name="modem_status_no_sim">none (no SIM)</string>
     <string name="modem_status_auto">automatic, from the SIM</string>
