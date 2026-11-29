@@ -75,7 +75,11 @@ public class ModemConfiguration {
     public String getModemConfigurationNeeded(String variant) {
         CSLog.d(TAG, "updateModem - modemVariant = " + variant);
         try {
-            String currentModemConfig = ModemSwitcher.getCurrentModemConfig();
+            // No status file means the switcher has never applied a config (TA holds none yet,
+            // e.g. a device that never ran stock CS). Treat it as "nothing applied" so the
+            // fallback still gets written, otherwise neither side ever goes first.
+            String currentModemConfig = ModemSwitcher.readModemStatusFile() == null
+                    ? "" : ModemSwitcher.getCurrentModemConfig();
             CSLog.d(TAG, "Current modem: " + currentModemConfig);
             if (ModemSwitcher.SINGLE_MODEM_FS.equalsIgnoreCase(currentModemConfig))
                 return "";

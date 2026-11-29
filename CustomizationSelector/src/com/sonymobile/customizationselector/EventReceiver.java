@@ -82,7 +82,7 @@ public class EventReceiver extends BroadcastReceiver {
         if (Settings.System.getInt(context.getContentResolver(), CS_NOTIFICATION, 1) == 1) {
             manager.notify(1, new NotificationCompat.Builder(context, CHANNEL_ID)
                     .setContentTitle(CHANNEL_ID)
-                    .setContentText("Status: ...")
+                    .setContentText(summary(status))
                     .setSmallIcon(R.drawable.ic_baseline_sim_card_24)
                     .setOngoing(false)
                     .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -105,6 +105,14 @@ public class EventReceiver extends BroadcastReceiver {
         channel.enableVibration(false);
 
         manager.createNotificationChannel(channel);
+    }
+
+    private static String summary(String[] status) {
+        if ("N/A".equals(status[0]))
+            return "No modem config applied";
+        String result = String.valueOf(ModemSwitcher.UA_MODEM_SWITCHER_STATUS_SUCCESS).equals(status[0])
+                ? "Applied: " : "Failed: ";
+        return result + status[1];
     }
 
     private String[] readModemFile() {
