@@ -23,6 +23,7 @@ import android.content.Intent;
 import android.graphics.Point;
 import android.os.Bundle;
 import android.os.CountDownTimer;
+import android.os.PowerManager;
 import android.os.SystemProperties;
 import android.provider.Settings;
 import android.widget.Toast;
@@ -66,6 +67,7 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
         smartStaminPref.setChecked(Settings.System.getInt(smartStaminPref.getContext().getContentResolver(), SMART_STAMINA_MODE, 0) == 1);
         smartStaminPref.setOnPreferenceChangeListener(this);
 
+        setUpMcfgModem();
         setUpRefreshRate();
         setUpRenderResolution();
 
@@ -228,6 +230,63 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
         }
         Settings.System.putInt(preference.getContext().getContentResolver(), preference.getKey(), enabled ? 1 : 0);
         return true;
+    }
+
+    private void setUpMcfgModem() {
+        if (!McfgModem.isSupported()) {
+            findPreference("modem_mcfg").setVisible(false);
+            return;
+        }
+        final List<McfgModem.Profile> profiles = McfgModem.profiles();
+        final CharSequence[] entries = new CharSequence[profiles.size() + 1];
+        final CharSequence[] values = new CharSequence[profiles.size() + 1];
+        entries[0] = getString(R.string.modem_config_auto);
+        values[0] = McfgModem.AUTO;
+        for (int i = 0; i < profiles.size(); i++) {
+            entries[i + 1] = profiles.get(i).label();
+            values[i + 1] = profiles.get(i).id;
+        }
+        final ListPreference pref = findPreference("mcfg_config");
+        pref.setEntries(entries);
+        pref.setEntryValues(values);
+        pref.setValue(McfgModem.isForced() ? McfgModem.forcedId() : McfgModem.AUTO);
+        updateMcfgSummaries();
+        pref.setOnPreferenceChangeListener((preference, newValue) -> {
+            final String value = (String) newValue;
+            if (McfgModem.AUTO.equals(value))
+                McfgModem.setAutomatic();
+            else
+                McfgModem.force(value);
+            pref.setValue(value);
+            updateMcfgSummaries();
+            new AlertDialog.Builder(getContext())
+                    .setTitle(R.string.modem_reboot_title)
+                    .setMessage(R.string.modem_reboot_message)
+                    .setPositiveButton(R.string.modem_reboot_now, (d, w) ->
+                            getContext().getSystemService(PowerManager.class).reboot(null))
+                    .setNegativeButton(R.string.modem_reboot_later, null)
+                    .show();
+            return false;
+        });
+    }
+
+    private void updateMcfgSummaries() {
+        final String active = McfgModem.label(McfgModem.activeProfile());
+        final String sim = McfgModem.simConfigId();
+        final String selection = McfgModem.isForced()
+                ? getString(R.string.modem_status_forced, McfgModem.forcedId())
+                : getString(R.string.modem_status_auto);
+        // What the switcher will load next boot, if that differs from what's active
+        final String next = McfgModem.label(McfgModem.pathFor(McfgModem.selectedId()));
+        final String activeText = active.isEmpty() ? getString(R.string.modem_status_none)
+                : (!next.isEmpty() && !next.equals(active)
+                        ? getString(R.string.modem_status_pending, active, next) : active);
+        findPreference("mcfg_status").setSummary(getString(R.string.modem_status_summary,
+                activeText,
+                sim.isEmpty() ? getString(R.string.modem_status_no_sim) : sim,
+                selection));
+        final ListPreference pref = findPreference("mcfg_config");
+        pref.setSummary(getString(R.string.modem_config_summary, pref.getEntry()));
     }
 
     private static final int REFRESH_RATE_CONFIRM_SECONDS = 15;

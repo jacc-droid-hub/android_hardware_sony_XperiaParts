@@ -24,6 +24,8 @@
     <uses-permission android:name="android.permission.DUMP" />
     <uses-permission android:name="android.permission.READ_LOGS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- Reboot to apply a forced modem config -->
+    <uses-permission android:name="android.permission.REBOOT" />
 
     <application
         android:directBootAware="true"

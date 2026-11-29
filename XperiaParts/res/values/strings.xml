@@ -41,6 +41,23 @@
     <string name="ultra_dim_label_enabled">Restore screen brightness</string>
     <string name="ultra_dim_label_disabled">Reduce screen brightness</string>
 
+    <!-- Modem (MCFG devices) -->
+    <string name="modem">Modem</string>
+    <string name="modem_status">Modem status</string>
+    <string name="modem_status_summary">Active profile: %1$s\nSIM config: %2$s\nSelection: %3$s</string>
+    <string name="modem_status_none">none</string>
+    <string name="modem_status_no_sim">none (no SIM)</string>
+    <string name="modem_status_auto">automatic, from the SIM</string>
+    <string name="modem_status_forced">forced to %1$s</string>
+    <string name="modem_status_pending">%1$s (applied at the next reboot: %2$s)</string>
+    <string name="modem_config">Modem config</string>
+    <string name="modem_config_auto">Automatic (from the SIM)</string>
+    <string name="modem_config_summary">%1$s. Forcing a profile is for carriers the automatic choice gets wrong</string>
+    <string name="modem_reboot_title">Reboot to apply?</string>
+    <string name="modem_reboot_message">The modem loads the new profile when the phone starts.</string>
+    <string name="modem_reboot_now">Reboot now</string>
+    <string name="modem_reboot_later">Later</string>
+
     <!-- Display -->
     <string name="display">Display</string>
     <string name="refresh_rate">Refresh rate</string>

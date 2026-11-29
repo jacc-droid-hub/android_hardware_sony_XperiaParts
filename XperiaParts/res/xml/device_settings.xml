@@ -80,6 +80,24 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        android:key="modem_mcfg"
+        android:title="@string/modem">
+
+        <Preference
+            android:icon="@drawable/ic_outline_info"
+            android:key="mcfg_status"
+            android:selectable="false"
+            android:title="@string/modem_status" />
+
+        <ListPreference
+            android:icon="@drawable/ic_outline_sim_card_24"
+            android:key="mcfg_config"
+            android:title="@string/modem_config"
+            android:dialogTitle="@string/modem_config" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:key="display"
         android:title="@string/display">
 
