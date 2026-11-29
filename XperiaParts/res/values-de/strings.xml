@@ -20,8 +20,8 @@
     <string name="gesture">Bedienung</string>
     <string name="glove_mode">Handschuhmodus</string>
     <string name="glove_mode_summary">Ermöglicht, auf Berührungen des Bildschirms mit Handschuhen zu reagieren</string>
-    <string name="smart_stamina_mode">Smart-Stamina-Modus</string>
-    <string name="smart_stamina_summary">Erhöht den Zeitraum, in dem der Clearpad-Treiber nach neuen Eingaben sucht</string>
+    <string name="smart_stamina_mode">Touch-Energiesparmodus</string>
+    <string name="smart_stamina_summary">Seltener nach Berührungen suchen, um Akku zu sparen. Der Touchscreen reagiert eventuell etwas träger</string>
     <string name="status">Status</string>
     <string name="sony_modem_notification">Sony Modem Benachrichtigung</string>
     <string name="sony_modem_notification_summary">Benachrichtigung beim Booten anzeigen</string>

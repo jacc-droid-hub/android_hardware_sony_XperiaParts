@@ -21,8 +21,8 @@
     <string name="gesture">Gesture</string>
     <string name="glove_mode">Glove Mode</string>
     <string name="glove_mode_summary">Allow screen to respond to touch with gloves on</string>
-    <string name="smart_stamina_mode">Smart-Stamina Mode</string>
-    <string name="smart_stamina_summary">Increases the time range in which the clearpad driver scans if there are new inputs</string>
+    <string name="smart_stamina_mode">Touch power saving</string>
+    <string name="smart_stamina_summary">Scan for touches less often to save battery. Touch may feel slightly less responsive</string>
     <string name="status">Status</string>
     <string name="sony_modem_notification">Sony Modem Notification</string>
     <string name="sony_modem_notification_summary">Show notification on boot</string>
