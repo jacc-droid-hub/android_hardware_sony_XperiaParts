@@ -23,6 +23,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.os.SystemProperties;
 import android.provider.Settings;
+import android.widget.Toast;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragment;
 import androidx.preference.SwitchPreference;
@@ -59,6 +60,26 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
         assert smartStaminPref != null;
         smartStaminPref.setChecked(Settings.System.getInt(smartStaminPref.getContext().getContentResolver(), SMART_STAMINA_MODE, 0) == 1);
         smartStaminPref.setOnPreferenceChangeListener(this);
+
+        findPreference(BUGREPORT_CAPTURE).setOnPreferenceClickListener(preference -> {
+            final boolean started = BugReport.capture("XperiaParts");
+            Toast.makeText(preference.getContext(),
+                    started ? R.string.bugreport_started : R.string.bugreport_failed,
+                    Toast.LENGTH_LONG).show();
+            return true;
+        });
+
+        final SwitchPreference autoBugreportPref = findPreference(AUTO_BUGREPORT);
+        autoBugreportPref.setChecked(BugReport.isAutoEnabled(getContext()));
+        autoBugreportPref.setOnPreferenceChangeListener(this);
+
+        final SwitchPreference persistLogsPref = findPreference(PERSIST_LOGS);
+        if (BugReport.canPersistLogs()) {
+            persistLogsPref.setChecked(BugReport.isPersistLogsEnabled(getContext()));
+            persistLogsPref.setOnPreferenceChangeListener(this);
+        } else {
+            persistLogsPref.setVisible(false);
+        }
 
         if (!Features.hasCustomizationSelector(getContext())) {
             // The modem switcher and IMS options all live in CustomizationSelector.
@@ -186,6 +207,14 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
                 break;
             case CS_NOTIFICATION:
                 break;
+            case AUTO_BUGREPORT:
+                Settings.System.putInt(preference.getContext().getContentResolver(), AUTO_BUGREPORT, enabled ? 1 : 0);
+                CrashWatchService.update(preference.getContext());
+                return true;
+            case PERSIST_LOGS:
+                Settings.System.putInt(preference.getContext().getContentResolver(), PERSIST_LOGS, enabled ? 1 : 0);
+                BugReport.applyPersistLogs(preference.getContext());
+                return true;
             default:
                 return false;
         }

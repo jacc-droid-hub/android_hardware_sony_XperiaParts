@@ -47,5 +47,9 @@ public class Constants {
     public static final String ULTRA_DIM_CURRENT_PROP = "sys.xperiaparts.ultradim";
     public static final String ULTRA_DIM_NODE_PROP = "ro.vendor.xperiaparts.ultradim.node";
 
+    public static final String BUGREPORT_CAPTURE = "bugreport_capture";
+    public static final String AUTO_BUGREPORT = "xperiaparts_auto_bugreport";
+    public static final String PERSIST_LOGS = "xperiaparts_persist_logs";
+
     public static final String CS_PACKAGE_NAME = "com.sonymobile.customizationselector";
 }

@@ -40,4 +40,19 @@
     <string name="ultra_dim_label_unsupported">Unsupported on this device</string>
     <string name="ultra_dim_label_enabled">Restore screen brightness</string>
     <string name="ultra_dim_label_disabled">Reduce screen brightness</string>
+
+    <!-- Debugging -->
+    <string name="debugging">Debugging</string>
+    <string name="bugreport_capture">Capture bug report</string>
+    <string name="bugreport_capture_summary">Saves logcat, dmesg, the last boot\'s kernel log and crash reports. A notification lets you share it when it\'s done (1 to 2 minutes)</string>
+    <string name="bugreport_auto">Capture automatically on system crashes</string>
+    <string name="bugreport_auto_summary">Takes a bug report when the system, a system app or a native service crashes or hangs, or after a crash reboot (at most one every 15 minutes). Keeps a silent notification with a capture button</string>
+    <string name="crash_watch_channel">Crash capture</string>
+    <string name="crash_watch_title">Crash capture is on</string>
+    <string name="crash_watch_text">Bug reports are taken automatically on system crashes</string>
+    <string name="persist_logs">Keep logs across reboots</string>
+    <string name="persist_logs_summary">Saves logcat to storage (up to 32 MB) so logs from before a reboot or freeze end up in bug reports</string>
+    <string name="bugreport_tile">Bug report</string>
+    <string name="bugreport_started">Capturing a bug report. A notification will appear when it\'s ready</string>
+    <string name="bugreport_failed">Couldn\'t start a bug report</string>
 </resources>

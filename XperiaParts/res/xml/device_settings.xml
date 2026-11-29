@@ -79,4 +79,30 @@
 
     </PreferenceCategory>
 
+    <PreferenceCategory
+        android:key="debugging"
+        android:title="@string/debugging">
+
+        <Preference
+            android:icon="@drawable/ic_outline_bug_report_24"
+            android:key="bugreport_capture"
+            android:summary="@string/bugreport_capture_summary"
+            android:title="@string/bugreport_capture" />
+
+        <SwitchPreference
+            android:defaultValue="true"
+            android:icon="@drawable/ic_outline_bug_report_24"
+            android:key="xperiaparts_auto_bugreport"
+            android:summary="@string/bugreport_auto_summary"
+            android:title="@string/bugreport_auto" />
+
+        <SwitchPreference
+            android:defaultValue="true"
+            android:icon="@drawable/ic_round_notes"
+            android:key="xperiaparts_persist_logs"
+            android:summary="@string/persist_logs_summary"
+            android:title="@string/persist_logs" />
+
+    </PreferenceCategory>
+
 </PreferenceScreen>

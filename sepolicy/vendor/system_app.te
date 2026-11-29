@@ -1,2 +1,5 @@
 # XperiaParts (android.uid.system)
 get_prop(system_app, vendor_xperiaparts_config_prop)
+
+# Automatic bug reports after a crash reboot check sys.boot.reason
+get_prop(system_app, system_boot_reason_prop)

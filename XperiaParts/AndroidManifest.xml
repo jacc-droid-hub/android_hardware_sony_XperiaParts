@@ -20,6 +20,10 @@
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+    <!-- Bug reports, and the dropbox broadcasts that trigger automatic ones -->
+    <uses-permission android:name="android.permission.DUMP" />
+    <uses-permission android:name="android.permission.READ_LOGS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
 
     <application
         android:directBootAware="true"
@@ -64,6 +68,21 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
             <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true" />
+        </service>
+
+        <service
+            android:name="com.yoshino.parts.CrashWatchService"
+            android:exported="false" />
+
+        <service
+            android:name="com.yoshino.parts.QSBugReport"
+            android:icon="@drawable/ic_outline_bug_report_24"
+            android:label="@string/bugreport_tile"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
         </service>
     </application>
 
