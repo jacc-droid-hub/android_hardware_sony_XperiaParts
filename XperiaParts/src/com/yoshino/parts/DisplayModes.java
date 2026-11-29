@@ -32,7 +32,7 @@ public final class DisplayModes {
 
     private static final String TAG = "XperiaPartsDisplay";
 
-    // Offered render widths, when narrower than the panel and at least 60% of its width
+    // Offered render widths, when narrower than the panel and at least half its width
     // The short side of 1600x900, iPhone 1334x750, 1280x720, iPhone 1136x640 and 960x540
     private static final int[] RENDER_WIDTHS = { 900, 750, 720, 640, 540 };
 
@@ -120,7 +120,7 @@ public final class DisplayModes {
         final List<Integer> widths = new ArrayList<>();
         widths.add(nativeWidth);
         for (int width : RENDER_WIDTHS) {
-            if (width < nativeWidth && width * 10 >= nativeWidth * 6)
+            if (width < nativeWidth && width * 2 >= nativeWidth)
                 widths.add(width);
         }
         return widths;
