@@ -44,7 +44,7 @@
     <!-- Debugging -->
     <string name="debugging">Debugging</string>
     <string name="bugreport_capture">Capture bug report</string>
-    <string name="bugreport_capture_summary">Saves logcat, dmesg, the last boot\'s kernel log and crash reports. A notification lets you share it when it\'s done (1 to 2 minutes)</string>
+    <string name="bugreport_capture_summary">Saves logcat, dmesg, the last boot\'s kernel log, and crash reports. A notification lets you share it when it\'s done (1 to 2 minutes)</string>
     <string name="bugreport_auto">Capture automatically on system crashes</string>
     <string name="bugreport_auto_summary">Takes a bug report when the system, a system app or a native service crashes or hangs, or after a crash reboot (at most one every 15 minutes). Keeps a silent notification with a capture button</string>
     <string name="crash_watch_channel">Crash capture</string>
