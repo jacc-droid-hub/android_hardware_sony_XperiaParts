@@ -33,7 +33,7 @@ public final class DisplayModes {
     private static final String TAG = "XperiaPartsDisplay";
 
     // Offered render widths, when narrower than the panel and at least 60% of its width
-    private static final int[] RENDER_WIDTHS = { 900, 720, 540 };
+    private static final int[] RENDER_WIDTHS = { 900, 810, 720, 630, 540 };
 
     private DisplayModes() {}
 
