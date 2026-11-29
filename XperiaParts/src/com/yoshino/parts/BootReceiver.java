@@ -45,6 +45,8 @@ public class BootReceiver extends BroadcastReceiver {
 
         QSUltraDim.init(context);
 
+        DisplayModes.restoreRefreshRate(context);
+
         BugReport.applyPersistLogs(context);
         CrashWatchService.update(context);
         final String bootReason = SystemProperties.get("sys.boot.reason", "");

@@ -80,6 +80,24 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        android:key="display"
+        android:title="@string/display">
+
+        <ListPreference
+            android:icon="@drawable/ic_outline_highlight_24"
+            android:key="xperiaparts_refresh_rate"
+            android:title="@string/refresh_rate"
+            android:dialogTitle="@string/refresh_rate" />
+
+        <ListPreference
+            android:icon="@drawable/ic_outline_highlight_24"
+            android:key="render_resolution"
+            android:title="@string/render_resolution"
+            android:dialogTitle="@string/render_resolution" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:key="debugging"
         android:title="@string/debugging">
 

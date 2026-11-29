@@ -20,13 +20,18 @@ import android.content.ComponentName;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Point;
 import android.os.Bundle;
+import android.os.CountDownTimer;
 import android.os.SystemProperties;
 import android.provider.Settings;
 import android.widget.Toast;
+import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragment;
 import androidx.preference.SwitchPreference;
+
+import java.util.List;
 
 import static com.yoshino.parts.Constants.*;
 
@@ -60,6 +65,9 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
         assert smartStaminPref != null;
         smartStaminPref.setChecked(Settings.System.getInt(smartStaminPref.getContext().getContentResolver(), SMART_STAMINA_MODE, 0) == 1);
         smartStaminPref.setOnPreferenceChangeListener(this);
+
+        setUpRefreshRate();
+        setUpRenderResolution();
 
         findPreference(BUGREPORT_CAPTURE).setOnPreferenceClickListener(preference -> {
             final boolean started = BugReport.capture("XperiaParts");
@@ -220,6 +228,114 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
         }
         Settings.System.putInt(preference.getContext().getContentResolver(), preference.getKey(), enabled ? 1 : 0);
         return true;
+    }
+
+    private static final int REFRESH_RATE_CONFIRM_SECONDS = 15;
+
+    private void setUpRefreshRate() {
+        final ListPreference pref = findPreference(REFRESH_RATE);
+        if (!DisplayModes.hasRefreshRate()) {
+            pref.setVisible(false);
+            return;
+        }
+        final List<Integer> rates = DisplayModes.refreshRates();
+        final int defaultRate = DisplayModes.defaultRefreshRate();
+        final CharSequence[] entries = new CharSequence[rates.size()];
+        final CharSequence[] values = new CharSequence[rates.size()];
+        for (int i = 0; i < rates.size(); i++) {
+            final int hz = rates.get(i);
+            entries[i] = getString(hz == defaultRate ? R.string.refresh_rate_entry_default
+                    : R.string.refresh_rate_entry, hz);
+            values[i] = String.valueOf(hz);
+        }
+        pref.setEntries(entries);
+        pref.setEntryValues(values);
+        pref.setValue(String.valueOf(DisplayModes.savedRefreshRate(getContext())));
+        updateRefreshRateSummary(pref);
+        pref.setOnPreferenceChangeListener((preference, newValue) -> {
+            final int previous = DisplayModes.savedRefreshRate(getContext());
+            final int hz = Integer.parseInt((String) newValue);
+            if (hz == previous)
+                return true;
+            DisplayModes.applyRefreshRate(hz);
+            confirmRefreshRate(pref, hz, previous);
+            return false;  // set once confirmed
+        });
+    }
+
+    private void updateRefreshRateSummary(ListPreference pref) {
+        pref.setSummary(getString(R.string.refresh_rate_summary, pref.getEntry()));
+    }
+
+    // A rate the panel can't take can leave the screen unreadable, so it only sticks once
+    // confirmed, and goes back by itself otherwise.
+    private void confirmRefreshRate(ListPreference pref, int hz, int previous) {
+        final AlertDialog dialog = new AlertDialog.Builder(getContext())
+                .setTitle(R.string.refresh_rate_confirm_title)
+                .setMessage(getString(R.string.refresh_rate_confirm_message, previous,
+                        REFRESH_RATE_CONFIRM_SECONDS))
+                .setCancelable(false)
+                .setPositiveButton(R.string.refresh_rate_keep, null)
+                .setNegativeButton(R.string.refresh_rate_revert, null)
+                .create();
+        final CountDownTimer timer = new CountDownTimer(REFRESH_RATE_CONFIRM_SECONDS * 1000L, 1000) {
+            @Override
+            public void onTick(long left) {
+                dialog.setMessage(getString(R.string.refresh_rate_confirm_message, previous,
+                        (int) Math.ceil(left / 1000.0)));
+            }
+
+            @Override
+            public void onFinish() {
+                DisplayModes.applyRefreshRate(previous);
+                dialog.dismiss();
+            }
+        };
+        dialog.setOnShowListener(d -> {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+                timer.cancel();
+                DisplayModes.saveRefreshRate(getContext(), hz);
+                pref.setValue(String.valueOf(hz));
+                updateRefreshRateSummary(pref);
+                dialog.dismiss();
+            });
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener(v -> {
+                timer.cancel();
+                DisplayModes.applyRefreshRate(previous);
+                dialog.dismiss();
+            });
+        });
+        dialog.show();
+        timer.start();
+    }
+
+    private void setUpRenderResolution() {
+        final ListPreference pref = findPreference(RENDER_RESOLUTION);
+        final List<Integer> widths = DisplayModes.renderWidths();
+        if (widths.size() < 2) {
+            pref.setVisible(false);
+            return;
+        }
+        final CharSequence[] entries = new CharSequence[widths.size()];
+        final CharSequence[] values = new CharSequence[widths.size()];
+        for (int i = 0; i < widths.size(); i++) {
+            final Point size = DisplayModes.renderSize(widths.get(i));
+            entries[i] = getString(i == 0 ? R.string.render_resolution_entry_native
+                    : R.string.render_resolution_entry, size.x, size.y);
+            values[i] = String.valueOf(widths.get(i));
+        }
+        pref.setEntries(entries);
+        pref.setEntryValues(values);
+        int current = DisplayModes.currentRenderWidth();
+        if (!widths.contains(current))
+            current = widths.get(0);
+        pref.setValue(String.valueOf(current));
+        pref.setSummary(getString(R.string.render_resolution_summary, pref.getEntry()));
+        pref.setOnPreferenceChangeListener((preference, newValue) -> {
+            DisplayModes.setRenderWidth(Integer.parseInt((String) newValue));
+            // The activity is recreated with the new density
+            return true;
+        });
     }
 
     private void sendBroadcast(Context context, String pref) throws IllegalArgumentException {

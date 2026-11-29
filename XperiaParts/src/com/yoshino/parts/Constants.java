@@ -51,5 +51,13 @@ public class Constants {
     public static final String AUTO_BUGREPORT = "xperiaparts_auto_bugreport";
     public static final String PERSIST_LOGS = "xperiaparts_persist_logs";
 
+    public static final String REFRESH_RATE = "xperiaparts_refresh_rate";
+    public static final String RENDER_RESOLUTION = "render_resolution";
+    // Set by XperiaParts, written to ro.vendor.xperiaparts.fps.node by init.xperiaparts.rc
+    public static final String FPS_PROP = "sys.xperiaparts.fps";
+    public static final String FPS_NODE_PROP = "ro.vendor.xperiaparts.fps.node";
+    public static final String FPS_VALUES_PROP = "ro.vendor.xperiaparts.fps.values";
+    public static final String FPS_DEFAULT_PROP = "ro.vendor.xperiaparts.fps.default";
+
     public static final String CS_PACKAGE_NAME = "com.sonymobile.customizationselector";
 }

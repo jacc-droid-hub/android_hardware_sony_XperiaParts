@@ -11,3 +11,6 @@ on property:sys.boot_completed=1 && property:sys.xperiaparts.stamina=*
 
 on property:sys.boot_completed=1 && property:sys.xperiaparts.ultradim=*
     write ${ro.vendor.xperiaparts.ultradim.node} ${sys.xperiaparts.ultradim}
+
+on property:sys.boot_completed=1 && property:sys.xperiaparts.fps=*
+    write ${ro.vendor.xperiaparts.fps.node} ${sys.xperiaparts.fps}
