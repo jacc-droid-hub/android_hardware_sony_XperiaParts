@@ -109,7 +109,7 @@ public class EventReceiver extends BroadcastReceiver {
 
     private static String summary(String[] status) {
         if ("N/A".equals(status[0]))
-            return "No modem config applied";
+            return "No config applied yet (chosen once a SIM is in)";
         String result = String.valueOf(ModemSwitcher.UA_MODEM_SWITCHER_STATUS_SUCCESS).equals(status[0])
                 ? "Applied: " : "Failed: ";
         return result + status[1];
