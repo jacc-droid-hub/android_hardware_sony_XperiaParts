@@ -79,7 +79,7 @@ public class EventReceiver extends BroadcastReceiver {
         NotificationManager manager = context.getSystemService(NotificationManager.class);
         createChannel(manager);
 
-        if (Settings.System.getInt(context.getContentResolver(), CS_NOTIFICATION, 1) == 1) {
+        if (Settings.System.getInt(context.getContentResolver(), CS_NOTIFICATION, 0) == 1) {
             manager.notify(1, new NotificationCompat.Builder(context, CHANNEL_ID)
                     .setContentTitle(CHANNEL_ID)
                     .setContentText(summary(status))

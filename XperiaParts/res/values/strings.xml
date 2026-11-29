@@ -45,6 +45,8 @@
     <string name="modem">Modem</string>
     <string name="modem_status">Modem status</string>
     <string name="modem_status_summary">Active profile: %1$s\nSIM config: %2$s\nSelection: %3$s</string>
+    <string name="modem_notification">Modem status notification</string>
+    <string name="modem_notification_summary">Show the active modem config after boot</string>
     <string name="modem_status_none">none</string>
     <string name="modem_status_no_sim">none (no SIM)</string>
     <string name="modem_status_auto">automatic, from the SIM</string>

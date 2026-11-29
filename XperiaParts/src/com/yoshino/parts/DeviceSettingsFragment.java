@@ -100,7 +100,7 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
         final SwitchPreference notificationPref = findPreference(CS_NOTIFICATION);
         assert notificationPref != null;
         notificationPref.setChecked(Settings.System.getInt(notificationPref.getContext().getContentResolver(),
-                CS_NOTIFICATION, 1) == 1);
+                CS_NOTIFICATION, 0) == 1);
         notificationPref.setOnPreferenceChangeListener(this);
 
         findPreference(CS_STATUS).setOnPreferenceClickListener(preference -> {
@@ -237,6 +237,13 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
             findPreference("modem_mcfg").setVisible(false);
             return;
         }
+
+        final SwitchPreference notifyPref = findPreference(McfgModem.NOTIFICATION);
+        notifyPref.setChecked(McfgModem.isNotificationEnabled(getContext()));
+        notifyPref.setOnPreferenceChangeListener((preference, value) -> {
+            McfgModem.setNotificationEnabled(preference.getContext(), (boolean) value);
+            return true;
+        });
         final List<McfgModem.Profile> profiles = McfgModem.profiles();
         final CharSequence[] entries = new CharSequence[profiles.size() + 1];
         final CharSequence[] values = new CharSequence[profiles.size() + 1];
@@ -271,20 +278,7 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
     }
 
     private void updateMcfgSummaries() {
-        final String active = McfgModem.label(McfgModem.activeProfile());
-        final String sim = McfgModem.simConfigId();
-        final String selection = McfgModem.isForced()
-                ? getString(R.string.modem_status_forced, McfgModem.forcedId())
-                : getString(R.string.modem_status_auto);
-        // What the switcher will load next boot, if that differs from what's active
-        final String next = McfgModem.label(McfgModem.pathFor(McfgModem.selectedId()));
-        final String activeText = active.isEmpty() ? getString(R.string.modem_status_none)
-                : (!next.isEmpty() && !next.equals(active)
-                        ? getString(R.string.modem_status_pending, active, next) : active);
-        findPreference("mcfg_status").setSummary(getString(R.string.modem_status_summary,
-                activeText,
-                sim.isEmpty() ? getString(R.string.modem_status_no_sim) : sim,
-                selection));
+        findPreference("mcfg_status").setSummary(McfgModem.statusText(getContext()));
         final ListPreference pref = findPreference("mcfg_config");
         pref.setSummary(getString(R.string.modem_config_summary, pref.getEntry()));
     }

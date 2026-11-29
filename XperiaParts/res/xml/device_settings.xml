@@ -59,7 +59,7 @@
             android:title="@string/modem_title" />
 
         <SwitchPreference
-            android:defaultValue="true"
+            android:defaultValue="false"
             android:icon="@drawable/ic_outline_notifications_active_24"
             android:key="cs_notification"
             android:summary="@string/sony_modem_notification_summary"
@@ -94,6 +94,13 @@
             android:key="mcfg_config"
             android:title="@string/modem_config"
             android:dialogTitle="@string/modem_config" />
+
+        <SwitchPreference
+            android:defaultValue="false"
+            android:icon="@drawable/ic_outline_notifications_active_24"
+            android:key="mcfg_notification"
+            android:summary="@string/modem_notification_summary"
+            android:title="@string/modem_notification" />
 
     </PreferenceCategory>
 

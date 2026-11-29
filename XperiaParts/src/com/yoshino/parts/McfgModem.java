@@ -1,6 +1,13 @@
 package com.yoshino.parts;
 
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
 import android.os.SystemProperties;
+import android.provider.Settings;
 import android.util.Log;
 
 import java.io.BufferedReader;
@@ -136,5 +143,64 @@ public final class McfgModem {
             return readConf(new File(confDir(), "modem.conf"));
         final File conf = new File(new File(confDir(), id), "modem.conf");
         return conf.exists() ? readConf(conf) : readConf(new File(confDir(), "modem.conf"));
+    }
+
+    /** Settings.System key for the boot status notification (off unless the user turns it on). */
+    public static final String NOTIFICATION = "mcfg_notification";
+    private static final String CHANNEL_ID = "modem_status";
+    private static final int NOTIFICATION_ID = 2;
+
+    /** Multi-line status for the settings page and the notification. */
+    public static String statusText(Context context) {
+        final String active = label(activeProfile());
+        final String sim = simConfigId();
+        final String selection = isForced()
+                ? context.getString(R.string.modem_status_forced, forcedId())
+                : context.getString(R.string.modem_status_auto);
+        // What the switcher will load next boot, if that differs from what's active
+        final String next = label(pathFor(selectedId()));
+        final String activeText = active.isEmpty() ? context.getString(R.string.modem_status_none)
+                : (!next.isEmpty() && !next.equals(active)
+                        ? context.getString(R.string.modem_status_pending, active, next) : active);
+        return context.getString(R.string.modem_status_summary, activeText,
+                sim.isEmpty() ? context.getString(R.string.modem_status_no_sim) : sim, selection);
+    }
+
+    public static boolean isNotificationEnabled(Context context) {
+        return Settings.System.getInt(context.getContentResolver(), NOTIFICATION, 0) == 1;
+    }
+
+    public static void setNotificationEnabled(Context context, boolean enabled) {
+        Settings.System.putInt(context.getContentResolver(), NOTIFICATION, enabled ? 1 : 0);
+        if (enabled)
+            notifyStatus(context);
+        else
+            context.getSystemService(NotificationManager.class).cancel(NOTIFICATION_ID);
+    }
+
+    /** Post the modem status notification if the user turned it on. Called at boot. */
+    public static void notifyStatus(Context context) {
+        if (!isSupported() || !isNotificationEnabled(context))
+            return;
+        final NotificationManager nm = context.getSystemService(NotificationManager.class);
+        final NotificationChannel channel = new NotificationChannel(CHANNEL_ID,
+                context.getString(R.string.modem_status), NotificationManager.IMPORTANCE_LOW);
+        channel.setSound(null, null);
+        channel.enableVibration(false);
+        nm.createNotificationChannel(channel);
+
+        final String active = label(activeProfile());
+        final PendingIntent open = PendingIntent.getActivity(context, 0,
+                new Intent(context, DeviceSettingsActivity.class),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        nm.notify(NOTIFICATION_ID, new Notification.Builder(context, CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_outline_sim_card_24)
+                .setContentTitle(context.getString(R.string.modem_status))
+                .setContentText(active.isEmpty()
+                        ? context.getString(R.string.modem_status_none) : active)
+                .setStyle(new Notification.BigTextStyle().bigText(statusText(context)))
+                .setContentIntent(open)
+                .setAutoCancel(true)
+                .build());
     }
 }

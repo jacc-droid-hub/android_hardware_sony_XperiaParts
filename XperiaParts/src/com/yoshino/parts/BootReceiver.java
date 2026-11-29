@@ -46,6 +46,7 @@ public class BootReceiver extends BroadcastReceiver {
         QSUltraDim.init(context);
 
         DisplayModes.restoreRefreshRate(context);
+        McfgModem.notifyStatus(context);
 
         BugReport.applyPersistLogs(context);
         CrashWatchService.update(context);
