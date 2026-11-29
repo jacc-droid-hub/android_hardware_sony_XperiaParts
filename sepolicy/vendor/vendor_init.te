@@ -1,3 +1,6 @@
+# The device's ro.vendor.xperiaparts.* / vendor.ultra_dim.* props come from /vendor/build.prop,
+# which vendor_init loads
+set_prop(vendor_init, vendor_xperiaparts_config_prop)
+
 # init.xperiaparts.rc expands these when writing the nodes
-get_prop(vendor_init, vendor_xperiaparts_config_prop)
 get_prop(vendor_init, system_prop)
