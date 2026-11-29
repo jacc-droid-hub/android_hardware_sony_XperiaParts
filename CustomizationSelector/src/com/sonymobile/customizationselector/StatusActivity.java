@@ -2,6 +2,7 @@ package com.sonymobile.customizationselector;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.os.SystemProperties;
 import android.widget.TextView;
 
 import java.io.BufferedReader;
@@ -22,7 +23,10 @@ public class StatusActivity extends Activity {
         File statusFile = new File(ModemSwitcher.MODEM_STATUS_FILE);
 
         reportText.setText(reportFile.exists() ? readFile(reportFile) : getString(R.string.file_not_found));
-        statusText.setText(statusFile.exists() ? readFile(statusFile) : getString(R.string.file_not_found));
+        String statusProp = SystemProperties.get(ModemSwitcher.MODEM_STATUS_PROP, "");
+        statusText.setText(statusFile.exists() ? readFile(statusFile)
+                : !statusProp.isEmpty() ? statusProp + "\n(" + ModemSwitcher.MODEM_STATUS_PROP + ")"
+                : getString(R.string.file_not_found));
     }
 
     private String readFile(File file) {

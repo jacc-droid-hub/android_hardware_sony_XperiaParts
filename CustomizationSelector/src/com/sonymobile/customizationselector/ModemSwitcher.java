@@ -2,6 +2,7 @@ package com.sonymobile.customizationselector;
 
 import android.content.Context;
 import android.os.Environment;
+import android.os.SystemProperties;
 import android.provider.Settings;
 import com.sonymobile.miscta.MiscTaException;
 
@@ -28,6 +29,8 @@ public class ModemSwitcher {
     public static final String MODEM_FS_PATH = Environment.getRootDirectory() + "/etc/customization/modem/";
     public static final String MODEM_REPORT_FILE = "/cache/modem/modem_switcher_report";
     public static final String MODEM_STATUS_FILE = "/cache/modem/modem_switcher_status";
+    // Switchers that write no status file (nile's Pie one) report "<status>,<modem>" here instead
+    public static final String MODEM_STATUS_PROP = "sony.modemswitcher.status";
     public static final String SINGLE_MODEM_FS = "single_filesystem";
 
     public static final String CS_REAPPLY_MODEM = "cs_re_apply_modem";
@@ -105,6 +108,15 @@ public class ModemSwitcher {
         File statusFile = new File(MODEM_STATUS_FILE);
 
         if (!statusFile.isFile()) {
+            String prop = SystemProperties.get(MODEM_STATUS_PROP, "");
+            if (!prop.isEmpty()) {
+                CSLog.d(TAG, "Status from " + MODEM_STATUS_PROP + ": " + prop);
+                String[] values = prop.split(",", 2);
+                if (values.length == 2)
+                    return new ModemStatusContent(values[0], values[1]);
+                CSLog.e(TAG, "Format error in " + MODEM_STATUS_PROP);
+                return null;
+            }
             CSLog.e(TAG, "Status file does not exists or is not a file.");
             return null;
         } else if (statusFile.length() > MAXIMUM_STATUS_FILE_LENGTH) {
