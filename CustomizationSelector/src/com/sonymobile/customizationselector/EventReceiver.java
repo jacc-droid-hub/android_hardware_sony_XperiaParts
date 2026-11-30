@@ -11,6 +11,7 @@ import android.os.SystemProperties;
 import android.provider.Settings;
 import android.telephony.CarrierConfigManager;
 import android.telephony.SubscriptionManager;
+import android.telephony.TelephonyManager;
 import androidx.core.app.NotificationCompat;
 
 import java.io.BufferedReader;
@@ -66,6 +67,11 @@ public class EventReceiver extends BroadcastReceiver {
                     .setAction(CustomizationSelectorService.EVALUATE_ACTION);
                 context.startService(service);
             }
+            // SIM inserted, removed or radio toggled: keep the notification's SIM line current
+            notifyStatus(context);
+        } else if (Intent.ACTION_AIRPLANE_MODE_CHANGED.equals(action)) {
+            // Radio on/off doesn't change the carrier config here, so refresh the SIM line directly
+            notifyStatus(context);
         } else if (Intent.ACTION_BOOT_COMPLETED.equals(action)) {
             if (CommonUtil.isDualSim(context))
                 DSDataSubContentJob.scheduleJob(context);
@@ -89,6 +95,7 @@ public class EventReceiver extends BroadcastReceiver {
                     .setSound(null)
                     .setStyle(new NotificationCompat.BigTextStyle()
                             .bigText("Status: " + status[0] + "\nConfig: " + status[1] +
+                                    "\nSIM: " + simText(context) +
                                     "\nCust ID: " + SystemProperties.get(Configurator.PROP_TA_AC_VERSION, "N/A")))
                     .setColorized(true)
                     .addAction(R.drawable.ic_baseline_sim_card_24,
@@ -105,6 +112,25 @@ public class EventReceiver extends BroadcastReceiver {
         channel.enableVibration(false);
 
         manager.createNotificationChannel(channel);
+    }
+
+    /** Same wording as XperiaParts: why the SIM can't be read, or its MCC-MNC. */
+    private static String simText(Context context) {
+        if (Settings.Global.getInt(context.getContentResolver(), Settings.Global.AIRPLANE_MODE_ON, 0) != 0)
+            return "unknown (radio off)";
+        TelephonyManager tm = context.getSystemService(TelephonyManager.class);
+        // Slot 0 directly: the default data SIM isn't assigned yet when the SIM has just loaded
+        switch (tm.getSimState(0)) {
+            case TelephonyManager.SIM_STATE_ABSENT:
+                return "none (no SIM)";
+            case TelephonyManager.SIM_STATE_UNKNOWN:
+            case TelephonyManager.SIM_STATE_NOT_READY:
+                return "unknown (radio off)";
+            default:
+                String op = tm.getSimOperator();
+                return op == null || op.length() < 5 ? "present"
+                        : op.substring(0, 3) + "-" + op.substring(3);
+        }
     }
 
     private static String summary(String[] status) {

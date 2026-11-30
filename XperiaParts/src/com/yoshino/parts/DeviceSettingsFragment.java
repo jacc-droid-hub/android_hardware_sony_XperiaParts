@@ -70,6 +70,7 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
         updateMcfgSummaries();
         final IntentFilter filter = new IntentFilter("android.intent.action.SIM_STATE_CHANGED");
         filter.addAction(CarrierConfigManager.ACTION_CARRIER_CONFIG_CHANGED);
+        filter.addAction(Intent.ACTION_AIRPLANE_MODE_CHANGED);
         getContext().registerReceiver(mSimReceiver, filter);
     }
 

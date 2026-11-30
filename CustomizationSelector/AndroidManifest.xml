@@ -92,6 +92,7 @@
         <receiver android:name="com.sonymobile.customizationselector.EventReceiver">
             <intent-filter android:priority="999">
                 <action android:name="android.telephony.action.CARRIER_CONFIG_CHANGED" />
+                <action android:name="android.intent.action.AIRPLANE_MODE" />
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>

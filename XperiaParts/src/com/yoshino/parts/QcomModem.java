@@ -74,14 +74,9 @@ public final class QcomModem {
                 text.append('\n');
             if (slots > 1)
                 text.append(context.getString(R.string.modem_status_slot, slot + 1)).append(' ');
-            final int state = tm.getSimState(slot);
-            if (state == TelephonyManager.SIM_STATE_ABSENT) {
-                text.append(context.getString(R.string.modem_status_no_sim));
-                continue;
-            }
-            if (state == TelephonyManager.SIM_STATE_UNKNOWN) {
-                // Radio off (airplane mode) or still starting: the modem can't say
-                text.append(context.getString(R.string.modem_status_radio_off));
+            final String unavailable = SimStatus.unavailable(context, slot);
+            if (unavailable != null) {
+                text.append(unavailable);
                 continue;
             }
             text.append(profile(context, hookClass, hook, slot));

@@ -8,7 +8,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.SystemProperties;
 import android.provider.Settings;
-import android.telephony.TelephonyManager;
 import android.util.Log;
 
 import java.io.BufferedReader;
@@ -155,9 +154,8 @@ public final class McfgModem {
     public static String statusText(Context context) {
         final String active = label(activeProfile());
         // ModemConfig's prop is persistent and keeps the last SIM's id after the SIM is removed
-        final boolean noSim = context.getSystemService(TelephonyManager.class).getSimState()
-                == TelephonyManager.SIM_STATE_ABSENT;
-        final String sim = noSim ? "" : simConfigId();
+        final String unavailable = SimStatus.unavailable(context, 0);
+        final String sim = unavailable != null ? unavailable : simConfigId();
         final String selection = isForced()
                 ? context.getString(R.string.modem_status_forced, forcedId())
                 : context.getString(R.string.modem_status_auto);
@@ -167,7 +165,7 @@ public final class McfgModem {
                 : (!next.isEmpty() && !next.equals(active)
                         ? context.getString(R.string.modem_status_pending, active, next) : active);
         return context.getString(R.string.modem_status_summary, activeText,
-                sim.isEmpty() ? context.getString(R.string.modem_status_no_sim) : sim, selection);
+                sim.isEmpty() ? context.getString(R.string.modem_status_none) : sim, selection);
     }
 
     public static boolean isNotificationEnabled(Context context) {
