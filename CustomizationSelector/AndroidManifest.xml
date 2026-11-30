@@ -71,7 +71,7 @@
             android:name="com.sonymobile.customizationselector.ModemSwitcherActivity"
             android:configChanges="orientation"
             android:icon="@drawable/debug_icon"
-            android:label="Modem Switcher"
+            android:label="Modem config"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustPan"
             android:theme="@style/AppTheme">
@@ -101,10 +101,6 @@
                 <action android:name="android.intent.action.MASTER_CLEAR_NOTIFICATION" />
             </intent-filter>
         </receiver>
-        <receiver android:name="com.sonymobile.customizationselector.NotificationReceiver" />
-        <receiver android:name="com.sonymobile.customizationselector.PreferenceReceiver"
-              android:enabled="true"
-              android:exported="true"/>
 
     </application>
 </manifest>

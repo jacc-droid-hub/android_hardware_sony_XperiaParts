@@ -3,11 +3,12 @@ package com.yoshino.parts;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
-import android.app.PendingIntent;
 import android.content.Context;
-import android.content.Intent;
 import android.os.SystemProperties;
 import android.provider.Settings;
+import android.telephony.SubscriptionInfo;
+import android.telephony.SubscriptionManager;
+import android.telephony.TelephonyManager;
 import android.util.Log;
 
 import java.io.BufferedReader;
@@ -105,7 +106,7 @@ public final class McfgModem {
 
     /** The profile the switcher last loaded into the modem. */
     public static String activeProfile() {
-        return SystemProperties.get("sony.modemswitcher.modem_name_0", "");
+        return activeProfile(0);
     }
 
     /** The SIM config id ModemConfig picked for the inserted SIM ("" without a SIM). */
@@ -146,9 +147,10 @@ public final class McfgModem {
     }
 
     /** Settings.System key for the boot status notification (off unless the user turns it on). */
-    public static final String NOTIFICATION = "mcfg_notification";
-    private static final String CHANNEL_ID = "modem_status";
-    private static final int NOTIFICATION_ID = 2;
+    /** Same setting as CustomizationSelector's notification on the other devices. */
+    public static final String NOTIFICATION = "cs_notification";
+    private static final String CHANNEL_ID = "sony_modem";
+    private static final int NOTIFICATION_ID = 100; // + slot
 
     /** Multi-line status for the settings page and the notification. */
     public static String statusText(Context context) {
@@ -174,35 +176,55 @@ public final class McfgModem {
 
     public static void setNotificationEnabled(Context context, boolean enabled) {
         Settings.System.putInt(context.getContentResolver(), NOTIFICATION, enabled ? 1 : 0);
-        if (enabled)
-            notifyStatus(context);
-        else
-            context.getSystemService(NotificationManager.class).cancel(NOTIFICATION_ID);
+        notifyStatus(context);
     }
 
-    /** Post the modem status notification if the user turned it on. Called at boot. */
+    /** The profile the switcher applied for a slot at boot. */
+    public static String activeProfile(int slot) {
+        return SystemProperties.get("sony.modemswitcher.modem_name_" + slot, "");
+    }
+
+    /**
+     * The "Sony Modem" notification, same look as CustomizationSelector's: one per slot titled
+     * "Slot N", "Applied: <profile path>" and the SIM line. Posted at boot and on SIM or airplane
+     * mode changes when the user turned it on; cancelled otherwise.
+     */
     public static void notifyStatus(Context context) {
-        if (!isSupported() || !isNotificationEnabled(context))
+        if (!isSupported())
             return;
         final NotificationManager nm = context.getSystemService(NotificationManager.class);
-        final NotificationChannel channel = new NotificationChannel(CHANNEL_ID,
-                context.getString(R.string.modem_status), NotificationManager.IMPORTANCE_LOW);
+        final int slots = Math.max(1, context.getSystemService(TelephonyManager.class).getPhoneCount());
+        if (!isNotificationEnabled(context)) {
+            for (int slot = 0; slot < slots; slot++)
+                nm.cancel(NOTIFICATION_ID + slot);
+            return;
+        }
+        nm.deleteNotificationChannel("modem_status"); // the old channel
+        final NotificationChannel channel = new NotificationChannel(CHANNEL_ID, "Sony Modem",
+                NotificationManager.IMPORTANCE_LOW);
         channel.setSound(null, null);
         channel.enableVibration(false);
         nm.createNotificationChannel(channel);
 
-        final String active = label(activeProfile());
-        final PendingIntent open = PendingIntent.getActivity(context, 0,
-                new Intent(context, DeviceSettingsActivity.class),
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        nm.notify(NOTIFICATION_ID, new Notification.Builder(context, CHANNEL_ID)
-                .setSmallIcon(R.drawable.ic_outline_sim_card_24)
-                .setContentTitle(context.getString(R.string.modem_status))
-                .setContentText(active.isEmpty()
-                        ? context.getString(R.string.modem_status_none) : active)
-                .setStyle(new Notification.BigTextStyle().bigText(statusText(context)))
-                .setContentIntent(open)
-                .setAutoCancel(true)
-                .build());
+        final SubscriptionManager sm = context.getSystemService(SubscriptionManager.class);
+        for (int slot = 0; slot < slots; slot++) {
+            final String active = label(activeProfile(slot));
+            final String applied = context.getString(R.string.modem_notification_applied,
+                    active.isEmpty() ? context.getString(R.string.modem_status_none) : active);
+            String sim = SimStatus.unavailable(context, slot);
+            if (sim == null) {
+                final SubscriptionInfo info = sm.getActiveSubscriptionInfoForSimSlotIndex(slot);
+                sim = info != null && info.getMccString() != null && info.getMncString() != null
+                        ? info.getMccString() + "-" + info.getMncString()
+                        : context.getString(R.string.modem_status_sim_present);
+            }
+            nm.notify(NOTIFICATION_ID + slot, new Notification.Builder(context, CHANNEL_ID)
+                    .setSmallIcon(R.drawable.ic_outline_sim_card_24)
+                    .setContentTitle(context.getString(R.string.modem_notification_slot, slot))
+                    .setContentText(applied)
+                    .setStyle(new Notification.BigTextStyle().bigText(applied + "\n"
+                            + context.getString(R.string.modem_notification_sim, sim)))
+                    .build());
+        }
     }
 }

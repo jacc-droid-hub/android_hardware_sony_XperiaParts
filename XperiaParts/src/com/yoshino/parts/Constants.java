@@ -16,7 +16,6 @@ package com.yoshino.parts;
 
 public class Constants {
 
-    public static final String MODEM_SWITCHER = "modem_sw";
 
     public static final String GLOVE_MODE = "glove_mode";
     public static final String GLOVE_PROP = "persist.sys.touch.glove_mode";
@@ -34,11 +33,10 @@ public class Constants {
     public static final String SMART_STAMINA_ON_PROP = "ro.vendor.xperiaparts.stamina.on";
     public static final String SMART_STAMINA_OFF_PROP = "ro.vendor.xperiaparts.stamina.off";
 
-    public static final String CS_LOG = "cs_log";
-    public static final String CS_STATUS = "cs_status";
+    public static final String MODEM_STATUS = "modem_status";
+    public static final String MODEM_CONFIG = "modem_config";
+    public static final String MODEM_LOGS = "modem_logs";
     public static final String CS_NOTIFICATION = "cs_notification";
-    public static final String CS_IMS = "cs_ims";
-    public static final String CS_RE_APPLY_MODEM = "cs_re_apply_modem";
 
 
     public static final String ULTRA_DIM = "ultra_dim";

@@ -22,17 +22,9 @@
     <string name="glove_mode_summary">Ermöglicht, auf Berührungen des Bildschirms mit Handschuhen zu reagieren</string>
     <string name="smart_stamina_mode">Touch-Energiesparmodus</string>
     <string name="smart_stamina_summary">Seltener nach Berührungen suchen, um Akku zu sparen. Der Touchscreen reagiert eventuell etwas träger</string>
-    <string name="status">Status</string>
     <string name="sony_modem_notification">Sony Modem Benachrichtigung</string>
     <string name="sony_modem_notification_summary">Benachrichtigung beim Booten anzeigen</string>
     <string name="logs">Logs</string>
-    <string name="customization_selector">Customization Selector</string>
-    <string name="modem_switcher_activity">Modem-Switcher Einstellungen</string>
-    <string name="modem_switcher_activity_summary">Wählen Sie Ihr providerspezifische Modem, wenn das falsche Modem verwendet wird</string>
-    <string name="ims_title">IMS-Funktionen</string>
-    <string name="ims_summary">Aktiviert IMS-Funktionen wie VoLTE, VoWiFi und ViLTE,<b> wenn möglich</b> .</string>
-    <string name="modem_title">Reset Modem</string>
-    <string name="modem_summary">Bei aktiviertem IMS stürzt das Modem bei einigen Netzbetreibern ab, wenn die MBN nicht bei jedem Bootvorgang reaktiviert wird. Verwenden Sie diese Option, um solche Probleme möglicherweise zu beheben.</string>
     <string name="cancel_button_label">Abbrechen</string>
     <string name="ultra_dim_name">Ultra-Dim</string>
     <string name="ultra_dim_label_unsupported">Auf diesem Gerät nicht unterstützt</string>

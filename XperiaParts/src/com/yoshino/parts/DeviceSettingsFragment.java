@@ -41,9 +41,6 @@ import java.util.List;
 import static com.yoshino.parts.Constants.*;
 
 public class DeviceSettingsFragment extends PreferenceFragment implements Preference.OnPreferenceChangeListener {
-    private static final String PREF_EXTRA_KEY = "pref";
-    private static final int PREF_IMS = 0;
-    private static final int PREF_REAPPLY_MODEM = 1;
 
     private Intent make_CS_ActivityIntent(String className) {
         return new Intent().setClassName(CS_PACKAGE_NAME, CS_PACKAGE_NAME + "." + className);
@@ -105,7 +102,7 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
         smartStaminPref.setChecked(Settings.System.getInt(smartStaminPref.getContext().getContentResolver(), SMART_STAMINA_MODE, 0) == 1);
         smartStaminPref.setOnPreferenceChangeListener(this);
 
-        setUpMcfgModem();
+        setUpModem();
         setUpRenderResolution();
 
         findPreference(BUGREPORT_CAPTURE).setOnPreferenceClickListener(preference -> {
@@ -127,119 +124,6 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
         } else {
             persistLogsPref.setVisible(false);
         }
-
-        if (!Features.hasCustomizationSelector(getContext())) {
-            // The modem switcher and IMS options all live in CustomizationSelector.
-            getPreferenceScreen().removePreference(findPreference("cs"));
-            return;
-        }
-
-        final SwitchPreference notificationPref = findPreference(CS_NOTIFICATION);
-        assert notificationPref != null;
-        notificationPref.setChecked(Settings.System.getInt(notificationPref.getContext().getContentResolver(),
-                CS_NOTIFICATION, 0) == 1);
-        notificationPref.setOnPreferenceChangeListener(this);
-
-        findPreference(CS_STATUS).setOnPreferenceClickListener(preference -> {
-            preference.getContext().startActivity(make_CS_ActivityIntent("StatusActivity"));
-            return true;
-        });
-
-        findPreference(CS_LOG).setOnPreferenceClickListener(preference -> {
-            preference.getContext().startActivity(make_CS_ActivityIntent("LogActivity"));
-            return true;
-        });
-
-        Preference msActPref = findPreference(MODEM_SWITCHER);
-        assert msActPref != null;
-        msActPref.setOnPreferenceClickListener(preference -> {
-            preference.getContext().startActivity(make_CS_ActivityIntent("ModemSwitcherActivity"));
-            return true;
-        });
-
-        final SwitchPreference imsPref = findPreference(CS_IMS);
-        assert imsPref != null;
-        if (Settings.System.getInt(imsPref.getContext().getContentResolver(), CS_IMS, 1) == 0) {
-            imsPref.setChecked(false);
-            notificationPref.setEnabled(false);
-            msActPref.setEnabled(false);
-        } else {
-            imsPref.setChecked(true);
-            notificationPref.setEnabled(true);
-            msActPref.setEnabled(true);
-        }
-        imsPref.setOnPreferenceClickListener(preference -> {
-            final int ims = Settings.System.getInt(imsPref.getContext().getContentResolver(), CS_IMS, 1);
-            if (ims == 1) {
-                AlertDialog.Builder builder = new AlertDialog.Builder(imsPref.getContext());
-                builder.setCancelable(false);
-                builder.setTitle("Disable IMS features ?");
-                builder.setMessage("You will lose all the carrier specific features such as VoLTE, VoWiFi and " +
-                        "WiFi Calling; and Your device will switch to default modem config with basic mobile data feature.");
-                builder.setPositiveButton("Disable", (dialogInterface, i) -> {
-                    dialogInterface.dismiss();
-                    Settings.System.putInt(imsPref.getContext().getContentResolver(), CS_IMS, 0);
-                    imsPref.setChecked(false);
-                    notificationPref.setEnabled(false);
-                    msActPref.setEnabled(false);
-
-                    sendBroadcast(preference.getContext(), CS_IMS);
-                });
-                builder.setNegativeButton(R.string.cancel_button_label, (dialogInterface, i) -> {
-                    dialogInterface.dismiss();
-                    imsPref.setChecked(true);
-                });
-                builder.create().show();
-            }
-            if (ims == 0) {
-                AlertDialog.Builder builder = new AlertDialog.Builder(imsPref.getContext());
-                builder.setCancelable(false);
-                builder.setTitle("Enable IMS features?");
-                builder.setMessage("This will allow you to use the provided carrier specific features such as VoLTE, " +
-                        "VoWiFi and WiFi Calling; only if it worked on stock.\n\nYour device will prompt reboot if it " +
-                        "found carrier specific modem.");
-                builder.setPositiveButton("Enable", (dialogInterface, i) -> {
-                    dialogInterface.dismiss();
-                    Settings.System.putInt(imsPref.getContext().getContentResolver(), CS_IMS, 1);
-                    imsPref.setChecked(true);
-                    notificationPref.setEnabled(true);
-                    msActPref.setEnabled(true);
-
-                    sendBroadcast(preference.getContext(), CS_IMS);
-                });
-                builder.setNegativeButton(R.string.cancel_button_label, (dialogInterface, i) -> {
-                    dialogInterface.dismiss();
-                    imsPref.setChecked(false);
-                });
-                builder.create().show();
-            }
-            return true;
-        });
-
-        final SwitchPreference modemPref = findPreference(CS_RE_APPLY_MODEM);
-        assert modemPref != null;
-        modemPref.setChecked(Settings.System.getInt(modemPref.getContext().getContentResolver(), CS_RE_APPLY_MODEM, 1) == 1);
-        modemPref.setOnPreferenceClickListener(preference -> {
-            final int applyModem = Settings.System.getInt(modemPref.getContext().getContentResolver(), CS_RE_APPLY_MODEM, 1);
-
-            final AlertDialog.Builder builder = new AlertDialog.Builder(modemPref.getContext());
-            builder.setCancelable(false);
-            builder.setTitle("Reboot required");
-            builder.setMessage("A reboot is required to " + (applyModem == 0 ? "enable" : "disable") + " this feature. Are you sure you want to reboot ?");
-            builder.setPositiveButton("Reboot", (dialogInterface, i) -> {
-                dialogInterface.dismiss();
-                Settings.System.putInt(modemPref.getContext().getContentResolver(), CS_RE_APPLY_MODEM, (applyModem ^ 1));
-                modemPref.setChecked(applyModem == 0);
-
-                sendBroadcast(preference.getContext(), CS_RE_APPLY_MODEM);
-            });
-            builder.setNegativeButton(R.string.cancel_button_label, (dialogInterface, i) -> {
-                dialogInterface.dismiss();
-                modemPref.setChecked(applyModem == 1);
-            });
-            builder.create().show();
-            return true;
-        });
     }
 
     @Override
@@ -253,6 +137,10 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
                 SystemProperties.set(SMART_STAMINA_PROP, Features.smartStaminaValue((boolean) o));
                 break;
             case CS_NOTIFICATION:
+                if (McfgModem.isSupported()) {
+                    McfgModem.setNotificationEnabled(preference.getContext(), enabled);
+                    return true;
+                }
                 break;
             case AUTO_BUGREPORT:
                 Settings.System.putInt(preference.getContext().getContentResolver(), AUTO_BUGREPORT, enabled ? 1 : 0);
@@ -269,56 +157,67 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
         return true;
     }
 
-    private void setUpMcfgModem() {
+    /**
+     * One Modem section for every device. Sony's tar.mbn switcher (yoshino, nile) is driven by
+     * CustomizationSelector, MCFG devices (tama) by XperiaParts itself, and edo's modem picks its
+     * profile on its own (status only).
+     */
+    private void setUpModem() {
+        final Preference status = findPreference(MODEM_STATUS);
+        final Preference config = findPreference(MODEM_CONFIG);
+        final SwitchPreference notification = findPreference(CS_NOTIFICATION);
+        final Preference logs = findPreference(MODEM_LOGS);
+
         if (QcomModem.isSupported()) {
-            // The modem picks its profile itself: status only
-            findPreference("mcfg_config").setVisible(false);
-            findPreference(McfgModem.NOTIFICATION).setVisible(false);
-            findPreference("mcfg_status").setSummary(R.string.modem_status_loading);
-            return;
-        }
-        if (!McfgModem.isSupported()) {
-            findPreference("modem_mcfg").setVisible(false);
+            config.setVisible(false);
+            notification.setVisible(false);
+            logs.setVisible(false);
+            status.setSummary(R.string.modem_status_loading);
             return;
         }
 
-        final SwitchPreference notifyPref = findPreference(McfgModem.NOTIFICATION);
-        notifyPref.setChecked(McfgModem.isNotificationEnabled(getContext()));
-        notifyPref.setOnPreferenceChangeListener((preference, value) -> {
-            McfgModem.setNotificationEnabled(preference.getContext(), (boolean) value);
+        final boolean cs = Features.hasCustomizationSelector(getContext());
+        if (!cs && !McfgModem.isSupported()) {
+            findPreference("modem").setVisible(false);
+            return;
+        }
+
+        notification.setChecked(Settings.System.getInt(getContext().getContentResolver(),
+                CS_NOTIFICATION, 0) == 1);
+        notification.setOnPreferenceChangeListener(this);
+
+        if (cs) {
+            status.setSummary(R.string.modem_status_cs_summary);
+            status.setOnPreferenceClickListener(preference -> {
+                preference.getContext().startActivity(make_CS_ActivityIntent("StatusActivity"));
+                return true;
+            });
+            config.setSummary(R.string.modem_config_cs_summary);
+            config.setOnPreferenceClickListener(preference -> {
+                preference.getContext().startActivity(make_CS_ActivityIntent("ModemSwitcherActivity"));
+                return true;
+            });
+            logs.setSummary(R.string.logs_summary);
+            logs.setOnPreferenceClickListener(preference -> {
+                preference.getContext().startActivity(make_CS_ActivityIntent("LogActivity"));
+                return true;
+            });
+            return;
+        }
+
+        status.setSelectable(false);
+        config.setOnPreferenceClickListener(preference -> {
+            preference.getContext().startActivity(new Intent(preference.getContext(),
+                    McfgSwitcherActivity.class));
             return true;
         });
-        final List<McfgModem.Profile> profiles = McfgModem.profiles();
-        final CharSequence[] entries = new CharSequence[profiles.size() + 1];
-        final CharSequence[] values = new CharSequence[profiles.size() + 1];
-        entries[0] = getString(R.string.modem_config_auto);
-        values[0] = McfgModem.AUTO;
-        for (int i = 0; i < profiles.size(); i++) {
-            entries[i + 1] = profiles.get(i).label();
-            values[i + 1] = profiles.get(i).id;
-        }
-        final ListPreference pref = findPreference("mcfg_config");
-        pref.setEntries(entries);
-        pref.setEntryValues(values);
-        pref.setValue(McfgModem.isForced() ? McfgModem.forcedId() : McfgModem.AUTO);
-        updateMcfgSummaries();
-        pref.setOnPreferenceChangeListener((preference, newValue) -> {
-            final String value = (String) newValue;
-            if (McfgModem.AUTO.equals(value))
-                McfgModem.setAutomatic();
-            else
-                McfgModem.force(value);
-            pref.setValue(value);
-            updateMcfgSummaries();
-            new AlertDialog.Builder(getContext())
-                    .setTitle(R.string.modem_reboot_title)
-                    .setMessage(R.string.modem_reboot_message)
-                    .setPositiveButton(R.string.modem_reboot_now, (d, w) ->
-                            getContext().getSystemService(PowerManager.class).reboot(null))
-                    .setNegativeButton(R.string.modem_reboot_later, null)
-                    .show();
-            return false;
+        logs.setSummary(R.string.logs_mcfg_summary);
+        logs.setOnPreferenceClickListener(preference -> {
+            preference.getContext().startActivity(new Intent(preference.getContext(),
+                    ModemLogActivity.class));
+            return true;
         });
+        updateMcfgSummaries();
     }
 
     private void updateMcfgSummaries() {
@@ -326,15 +225,15 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
             return;
         if (QcomModem.isSupported()) {
             QcomModem.readStatus(getContext(), text -> {
-                final Preference status = findPreference("mcfg_status");
+                final Preference status = findPreference(MODEM_STATUS);
                 if (status != null && isAdded())
                     status.setSummary(text);
             });
             return;
         }
-        findPreference("mcfg_status").setSummary(McfgModem.statusText(getContext()));
-        final ListPreference pref = findPreference("mcfg_config");
-        pref.setSummary(getString(R.string.modem_config_summary, pref.getEntry()));
+        findPreference(MODEM_STATUS).setSummary(McfgModem.statusText(getContext()));
+        findPreference(MODEM_CONFIG).setSummary(getString(R.string.modem_config_summary,
+                McfgModem.isForced() ? McfgModem.forcedId() : getString(R.string.modem_config_auto)));
     }
 
     private void setUpRenderResolution() {
@@ -364,19 +263,5 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
             // The activity is recreated with the new density
             return true;
         });
-    }
-
-    private void sendBroadcast(Context context, String pref) throws IllegalArgumentException {
-        Intent broadcast = new Intent()
-            .putExtra(pref, Settings.System.getInt(context.getContentResolver(), pref, 1))
-            .addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES)
-            .setComponent(new ComponentName(CS_PACKAGE_NAME, CS_PACKAGE_NAME + ".PreferenceReceiver"));
-        if (pref.equals(CS_IMS))
-            broadcast.putExtra(PREF_EXTRA_KEY, PREF_IMS);
-        else if (pref.equals(CS_RE_APPLY_MODEM))
-            broadcast.putExtra(PREF_EXTRA_KEY, PREF_REAPPLY_MODEM);
-        else
-            throw new IllegalArgumentException("Wrong preference: " + pref);
-        context.sendBroadcast(broadcast);
     }
 }

@@ -47,7 +47,7 @@ public class CustomizationSelectorService extends IntentService {
                 configurator.saveConfigurationKey();
                 CSLog.d(TAG, "evaluateCarrierBundle - No new configuration.");
 
-                ModemSwitcher.reApplyModem(context);
+                ModemSwitcher.undoReApplyModem(context);
             }
         } catch (Exception e) {
             CSLog.e(TAG, "evaluateCarrierBundle - ERROR: ", e);

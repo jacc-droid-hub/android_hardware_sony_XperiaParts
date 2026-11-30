@@ -24,7 +24,8 @@ public class EventReceiver extends BroadcastReceiver {
     public static final String CS_NOTIFICATION = "cs_notification";
     public static final String SUBID_KEY = "event_subID";
 
-    private static final String CHANNEL_ID = "Sony Modem";
+    private static final String CHANNEL_ID = "sony_modem";
+    private static final int NOTIFICATION_ID = 1;
     private static final String SUBSCRIPTION_KEY = "subscription"; // PhoneConstants.SUBSCRIPTION_KEY (internal)
 
     private int getSubId(Context context, Intent intent) {
@@ -46,15 +47,6 @@ public class EventReceiver extends BroadcastReceiver {
         if (subID != SubscriptionManager.INVALID_SUBSCRIPTION_ID) {
             CSLog.d(TAG, "Saving sub ID for later");
             Configurator.getPreferences(context).edit().putInt(SUBID_KEY, subID).apply();
-        }
-
-        if (!CommonUtil.isIMSEnabledBySetting(context)) {
-            CSLog.d(TAG, "IMS disabled, not parsing");
-            if (!CommonUtil.isModemDefault(readModemFile()[1])) {
-                CSLog.d(TAG, "Modem not default but IMS turned off as per settings.");
-                new ImsSwitcher(context).switchOffIMS();
-            }
-            return;
         }
 
         String action = intent.getAction();
@@ -79,6 +71,8 @@ public class EventReceiver extends BroadcastReceiver {
         }
     }
 
+    // Same look as XperiaParts' notification on MCFG devices: channel "Sony Modem", one per slot
+    // titled "Slot N", "Applied: <config>" and the SIM line. Only slot 0: one modem config here.
     private void notifyStatus(Context context) {
         String[] status = readModemFile();
 
@@ -86,31 +80,26 @@ public class EventReceiver extends BroadcastReceiver {
         createChannel(manager);
 
         if (Settings.System.getInt(context.getContentResolver(), CS_NOTIFICATION, 0) == 1) {
-            manager.notify(1, new NotificationCompat.Builder(context, CHANNEL_ID)
-                    .setContentTitle(CHANNEL_ID)
-                    .setContentText(summary(status))
+            String applied = summary(status);
+            manager.notify(NOTIFICATION_ID, new NotificationCompat.Builder(context, CHANNEL_ID)
+                    .setContentTitle("Slot 0")
+                    .setContentText(applied)
                     .setSmallIcon(R.drawable.ic_baseline_sim_card_24)
-                    .setOngoing(false)
-                    .setPriority(NotificationCompat.PRIORITY_HIGH)
+                    .setPriority(NotificationCompat.PRIORITY_LOW)
                     .setSound(null)
                     .setStyle(new NotificationCompat.BigTextStyle()
-                            .bigText("Status: " + status[0] + "\nConfig: " + status[1] +
-                                    "\nSIM: " + simText(context) +
-                                    "\nCust ID: " + SystemProperties.get(Configurator.PROP_TA_AC_VERSION, "N/A")))
-                    .setColorized(true)
-                    .addAction(R.drawable.ic_baseline_sim_card_24,
-                               "Disable Notification",
-                               PendingIntent.getBroadcast(context, 1, new Intent(context, NotificationReceiver.class), PendingIntent.FLAG_UPDATE_CURRENT))
+                            .bigText(applied + "\nSIM: " + simText(context)))
                     .build());
+        } else {
+            manager.cancel(NOTIFICATION_ID);
         }
     }
 
     private void createChannel(NotificationManager manager) {
-        NotificationChannel channel = new NotificationChannel(CHANNEL_ID, CHANNEL_ID, NotificationManager.IMPORTANCE_HIGH);
-        channel.setLightColor(Color.WHITE);
+        manager.deleteNotificationChannel("Sony Modem"); // the old channel id
+        NotificationChannel channel = new NotificationChannel(CHANNEL_ID, "Sony Modem", NotificationManager.IMPORTANCE_LOW);
         channel.setSound(null, null);
         channel.enableVibration(false);
-
         manager.createNotificationChannel(channel);
     }
 
@@ -135,7 +124,7 @@ public class EventReceiver extends BroadcastReceiver {
 
     private static String summary(String[] status) {
         if ("N/A".equals(status[0]))
-            return "No config applied yet (chosen once a SIM is in)";
+            return "Applied: none yet (chosen once a SIM is in)";
         String result = String.valueOf(ModemSwitcher.UA_MODEM_SWITCHER_STATUS_SUCCESS).equals(status[0])
                 ? "Applied: " : "Failed: ";
         return result + status[1];

@@ -267,59 +267,39 @@ public class ModemSwitcher {
         }
     }
 
-    public static void reApplyModem(Context ctx) {
+    private static final String REAPPLY_UNDONE = "cs_re_apply_undone";
+
+    /**
+     * Older builds had a "Re-apply modem" option (on by default; stock Sony has no such thing).
+     * Every boot it wrote the modem command to TA again, so the switcher rewrote fsg/modemst, and
+     * it left the FOTA internal unit at "temporary_modem". Once, put that unit back to the current
+     * modem's name, as the option's own revert did, and never re-apply again.
+     */
+    public static void undoReApplyModem(Context ctx) {
+        if (Settings.System.getInt(ctx.getContentResolver(), REAPPLY_UNDONE, 0) == 1)
+            return;
         if (Settings.System.getInt(ctx.getContentResolver(), CS_REAPPLY_MODEM, 1) == 0) {
-            CSLog.d(TAG, "reApplyModem: Preference false. Returning...");
+            Settings.System.putInt(ctx.getContentResolver(), REAPPLY_UNDONE, 1);
             return;
         }
         String modem;
         try {
             modem = getCurrentModemConfig();
         } catch (IOException e) {
-            CSLog.e(TAG, "reApplyModem - There was exception getting current modem: ", e);
+            CSLog.e(TAG, "undoReApplyModem - current modem unknown, trying again later: ", e);
             return;
         }
-        if (modem.isEmpty())
-            CSLog.e(TAG, "reApplyModem - Modem is EMPTY!");
-        else {
-            CSLog.d(TAG, "reApplyModem - Current modem: " + modem);
-
-            // Store preference without checks
-            Configurator.getPreferences(ctx).edit().putString(ModemConfiguration.SAVED_MODEM_CONFIG, modem).apply();
-
-            if (writeModemToMiscTA(new File(modem).getName())) {
-                CSLog.i(TAG, "reApplyModem - Modem was re-written successfully");
-
-                try {
-                    MiscTA.write(TA_FOTA_INTERNAL, "temporary_modem");
-                    CSLog.i(TAG, "reApplyModem - Internal TA cleared");
-                } catch (MiscTaException e) {
-                    CSLog.e(TAG, "reApplyModem - There was an error clearing internal TA: ", e);
-                }
-            } else
-                CSLog.e(TAG, "reApplyModem - Modem was NOT re-written");
+        if (modem.isEmpty()) {
+            CSLog.e(TAG, "undoReApplyModem - Modem is EMPTY, trying again later");
+            return;
         }
-    }
-
-    public static void revertReApplyModem() {
-        String modem;
         try {
-            modem = getCurrentModemConfig();
-        } catch (IOException e) {
-            CSLog.e(TAG, "revertReApplyModem - There was exception getting current modem: ", e);
-            return;
-        }
-        if (modem.isEmpty())
-            CSLog.e(TAG, "revertReApplyModem - Modem is EMPTY!");
-        else {
-            CSLog.d(TAG, "revertReApplyModem - Current modem: " + modem);
-
-            try {
-                MiscTA.write(TA_FOTA_INTERNAL, new File(modem).getName());
-                CSLog.i(TAG, "revertReApplyModem - Internal TA was written");
-            } catch (MiscTaException e) {
-                CSLog.e(TAG, "revertReApplyModem - There was an error writing internal TA: ", e);
-            }
+            MiscTA.write(TA_FOTA_INTERNAL, new File(modem).getName());
+            Settings.System.putInt(ctx.getContentResolver(), CS_REAPPLY_MODEM, 0);
+            Settings.System.putInt(ctx.getContentResolver(), REAPPLY_UNDONE, 1);
+            CSLog.i(TAG, "undoReApplyModem - FOTA internal unit set back to " + new File(modem).getName());
+        } catch (MiscTaException e) {
+            CSLog.e(TAG, "undoReApplyModem - There was an error writing internal TA: ", e);
         }
     }
 }

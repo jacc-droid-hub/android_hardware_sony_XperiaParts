@@ -57,6 +57,21 @@
                        android:resource="@string/device_settings_summary" />
         </activity>
 
+        <activity
+            android:name=".McfgSwitcherActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ModemLogActivity"
+            android:exported="false" />
+
+        <receiver android:name=".ModemEventReceiver">
+            <intent-filter>
+                <action android:name="android.telephony.action.CARRIER_CONFIG_CHANGED" />
+                <action android:name="android.intent.action.AIRPLANE_MODE" />
+            </intent-filter>
+        </receiver>
+
         <receiver android:name="com.yoshino.parts.BootReceiver">
             <intent-filter android:priority="999">
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

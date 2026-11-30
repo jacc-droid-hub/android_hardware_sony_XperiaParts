@@ -35,28 +35,18 @@
     </PreferenceCategory>
 
     <PreferenceCategory
-        android:key="cs"
-        android:title="@string/customization_selector">
+        android:key="modem"
+        android:title="@string/modem">
 
         <Preference
             android:icon="@drawable/ic_outline_info"
-            android:key="cs_status"
-            android:summary="Show modem status"
-            android:title="@string/status" />
+            android:key="modem_status"
+            android:title="@string/modem_status" />
 
-        <SwitchPreference
-            android:defaultValue="true"
-            android:icon="@drawable/ic_outline_wifi_calling_24"
-            android:key="cs_ims"
-            android:summary="@string/ims_summary"
-            android:title="@string/ims_title" />
-
-        <SwitchPreference
-            android:defaultValue="true"
-            android:icon="@drawable/ic_outline_phonelink_setup_24"
-            android:key="cs_re_apply_modem"
-            android:summary="@string/modem_summary"
-            android:title="@string/modem_title" />
+        <Preference
+            android:icon="@drawable/ic_round_open"
+            android:key="modem_config"
+            android:title="@string/modem_config" />
 
         <SwitchPreference
             android:defaultValue="false"
@@ -66,41 +56,9 @@
             android:title="@string/sony_modem_notification" />
 
         <Preference
-            android:icon="@drawable/ic_round_open"
-            android:key="modem_sw"
-            android:summary="@string/modem_switcher_activity_summary"
-            android:title="@string/modem_switcher_activity" />
-
-        <Preference
             android:icon="@drawable/ic_round_notes"
-            android:key="cs_log"
-            android:summary="@string/logs_summary"
+            android:key="modem_logs"
             android:title="@string/logs" />
-
-    </PreferenceCategory>
-
-    <PreferenceCategory
-        android:key="modem_mcfg"
-        android:title="@string/modem">
-
-        <Preference
-            android:icon="@drawable/ic_outline_info"
-            android:key="mcfg_status"
-            android:selectable="false"
-            android:title="@string/modem_status" />
-
-        <ListPreference
-            android:icon="@drawable/ic_outline_sim_card_24"
-            android:key="mcfg_config"
-            android:title="@string/modem_config"
-            android:dialogTitle="@string/modem_config" />
-
-        <SwitchPreference
-            android:defaultValue="false"
-            android:icon="@drawable/ic_outline_notifications_active_24"
-            android:key="mcfg_notification"
-            android:summary="@string/modem_notification_summary"
-            android:title="@string/modem_notification" />
 
     </PreferenceCategory>
 

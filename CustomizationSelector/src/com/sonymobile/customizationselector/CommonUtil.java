@@ -25,11 +25,7 @@ public class CommonUtil {
     private static final String TAG = "CommonUtil";
     private static final int MIN_MCC_MNC_LENGTH = 5;
 
-    public static final String CS_IMS = "cs_ims";
 
-    public static boolean isIMSEnabledBySetting(Context context) {
-        return Settings.System.getInt(context.getContentResolver(), CS_IMS, 1) == 1;
-    }
 
     public static PersistableBundle getCarrierBundle(Context context) {
         String simId = new SimConfigId(context).getId();
@@ -41,7 +37,7 @@ public class CommonUtil {
         if (configId == null || DEFAULT_CONFIG.equalsIgnoreCase(configId))
             configId = "";
         String modem = ModemConfParser.parseModemConf(configId);
-        if (TextUtils.isEmpty(modem) && isIMSEnabledBySetting(context)) {
+        if (TextUtils.isEmpty(modem)) {
             CSLog.i(TAG, "No specific IMS modem found, using a fallback");
             modem = "ir51_ir92_ims";
         }
@@ -134,18 +130,4 @@ public class CommonUtil {
         return signal != null && signal.getLevel() != CellSignalStrength.SIGNAL_STRENGTH_NONE_OR_UNKNOWN;
     }
 
-    public static String[] getDefaultModems() {
-        return new String[]{"amss_fsg_lilac_tar.mbn",
-                "amss_fsg_poplar_tar.mbn", "amss_fsg_poplar_dsds_tar.mbn",
-                "amss_fsg_maple_tar.mbn", "amss_fsg_maple_dsds_tar.mbn"};
-    }
-
-    public static boolean isModemDefault(String modem) {
-        for (String m : getDefaultModems()) {
-            if (m.equals(modem))
-                return true;
-        }
-        return !modem.contains("ims") && !modem.contains("volte")
-                && !modem.contains("vilte") && !modem.contains("vowifi");
-    }
 }
