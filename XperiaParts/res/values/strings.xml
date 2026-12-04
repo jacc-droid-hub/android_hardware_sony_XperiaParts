@@ -42,6 +42,7 @@
     <string name="modem_status_loading">Reading from the modem…</string>
     <string name="modem_status_unavailable">unavailable</string>
     <string name="modem_status_radio_off">unknown (radio off)</string>
+    <string name="modem_status_not_ready">not ready</string>
     <string name="modem_status_slot">SIM %1$d:</string>
     <string name="modem_status_qcom_auto">Selection: automatic, by the modem from the SIM</string>
     <string name="modem_status_none">none</string>

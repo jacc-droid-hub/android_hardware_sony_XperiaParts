@@ -113,8 +113,9 @@ public class EventReceiver extends BroadcastReceiver {
             case TelephonyManager.SIM_STATE_ABSENT:
                 return "none (no SIM)";
             case TelephonyManager.SIM_STATE_UNKNOWN:
-            case TelephonyManager.SIM_STATE_NOT_READY:
                 return "unknown (radio off)";
+            case TelephonyManager.SIM_STATE_NOT_READY:
+                return "not ready";
             default:
                 String op = tm.getSimOperator();
                 return op == null || op.length() < 5 ? "present"

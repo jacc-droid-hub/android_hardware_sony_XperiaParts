@@ -9,9 +9,13 @@ import android.telephony.SubscriptionManager;
 import android.telephony.TelephonyManager;
 import android.util.Log;
 
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
+import java.nio.charset.StandardCharsets;
 import java.util.function.Consumer;
 
 /**
@@ -89,26 +93,49 @@ public final class QcomModem {
         return text.toString();
     }
 
-    /** The active profile's name for a slot, or its config id if it has no name. */
+    /**
+     * The active profile for a slot. The RIL reports it by config ID: the 20-byte SHA-1 of the
+     * profile's mcfg_sw.mbn, as a Latin-1 string (its meta info query fails on this modem). The
+     * device ships a table of those hashes (ro.vendor.xperiaparts.modem.ids, "<sha1> <path>"
+     * lines); unknown IDs are shown in hex.
+     */
     private static String profile(Context context, Class<?> hookClass, Object hook, int slot) {
         try {
             final Method getConfig = hookClass.getMethod("qcRilGetConfig", int.class);
             final String id = (String) getConfig.invoke(hook, slot);
             if (id == null || id.isEmpty())
                 return context.getString(R.string.modem_status_none);
-            String name = null;
-            try {
-                final Method meta = hookClass.getMethod("qcRilGetMetaInfoForConfig",
-                        String.class, int.class);
-                name = (String) meta.invoke(hook, id, slot);
-            } catch (ReflectiveOperationException | RuntimeException e) {
-                Log.w(TAG, "No meta info for " + id, e);
-            }
-            return name == null || name.trim().isEmpty() ? id : name.trim();
+            final String hex = toHex(id);
+            final String path = profilePath(hex);
+            return path != null ? McfgModem.label(path) : hex;
         } catch (ReflectiveOperationException | RuntimeException e) {
             Log.e(TAG, "qcRilGetConfig failed for slot " + slot, e);
             return context.getString(R.string.modem_status_unavailable);
         }
+    }
+
+    private static String toHex(String latin1) {
+        final StringBuilder hex = new StringBuilder();
+        for (byte b : latin1.getBytes(StandardCharsets.ISO_8859_1))
+            hex.append(String.format("%02x", b & 0xff));
+        return hex.toString();
+    }
+
+    /** The profile path for a config ID (lowercase hex SHA-1), from the device's table. */
+    private static String profilePath(String hex) {
+        final String table = SystemProperties.get("ro.vendor.xperiaparts.modem.ids", "");
+        if (table.isEmpty())
+            return null;
+        try (BufferedReader reader = new BufferedReader(new FileReader(table))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                if (line.startsWith(hex + " "))
+                    return line.substring(hex.length() + 1).trim();
+            }
+        } catch (IOException e) {
+            Log.w(TAG, "Can't read " + table, e);
+        }
+        return null;
     }
 
     private static void dispose(Class<?> hookClass, Object hook) {
