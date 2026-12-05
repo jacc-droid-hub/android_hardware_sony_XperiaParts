@@ -231,6 +231,24 @@
         <sim_config_id>S264.17</sim_config_id>
         <sim_config_id>S264.18</sim_config_id>
         <sim_config_id>S8663.1</sim_config_id>
+        <!-- MetroPCS (T-Mobile network, GID1 6D) -->
+        <sim_config_id>S8957.1</sim_config_id>
+        <sim_config_id>S8957.2</sim_config_id>
+        <sim_config_id>S8957.3</sim_config_id>
+        <sim_config_id>S8957.4</sim_config_id>
+        <sim_config_id>S8957.5</sim_config_id>
+        <sim_config_id>S8957.6</sim_config_id>
+        <sim_config_id>S8957.7</sim_config_id>
+        <sim_config_id>S8957.8</sim_config_id>
+        <sim_config_id>S8957.9</sim_config_id>
+        <sim_config_id>S8957.10</sim_config_id>
+        <sim_config_id>S8957.11</sim_config_id>
+        <sim_config_id>S8957.12</sim_config_id>
+        <sim_config_id>S8957.13</sim_config_id>
+        <sim_config_id>S8957.14</sim_config_id>
+        <sim_config_id>S8957.15</sim_config_id>
+        <sim_config_id>S8957.16</sim_config_id>
+        <sim_config_id>S8957.17</sim_config_id>
     </configuration>
     <configuration config_id="415">
         <sim_config_id>S74.1</sim_config_id>
