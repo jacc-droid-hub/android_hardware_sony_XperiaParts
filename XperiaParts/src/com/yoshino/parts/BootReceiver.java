@@ -45,15 +45,6 @@ public class BootReceiver extends BroadcastReceiver {
 
         QSUltraDim.init(context);
 
-        // Lift to wake (ambient display pick-up gesture) off by default. Android treats an unset
-        // doze_pulse_on_pick_up as on and has no build-time default for it, so write the off
-        // value once; a later choice in Settings is kept.
-        if (Settings.Secure.getString(context.getContentResolver(),
-                Settings.Secure.DOZE_PULSE_ON_PICK_UP) == null) {
-            Settings.Secure.putInt(context.getContentResolver(),
-                    Settings.Secure.DOZE_PULSE_ON_PICK_UP, 0);
-        }
-
         McfgModem.notifyStatus(context);
 
         BugReport.applyPersistLogs(context);
