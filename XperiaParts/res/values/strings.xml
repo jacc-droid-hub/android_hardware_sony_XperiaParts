@@ -35,6 +35,18 @@
     <string name="ultra_dim_label_enabled">Restore screen brightness</string>
     <string name="ultra_dim_label_disabled">Reduce screen brightness</string>
 
+    <!-- Battery: charge profile -->
+    <string name="battery">Battery</string>
+    <string name="charge_profile">Charge profile</string>
+    <string name="charge_profile_stock">Stock</string>
+    <string name="charge_profile_max">Maximum (%1$d mV)</string>
+    <string name="charge_profile_min">Lowest stock (%1$d mV)</string>
+    <string name="charge_profile_limit">Limit charging to %1$d%%</string>
+    <string name="charge_profile_stock_summary">Stock: the phone lowers its charge voltage as the battery ages, to make it last longer</string>
+    <string name="charge_profile_stock_full_summary">Stock: charges fully (this phone has one charge voltage)</string>
+    <string name="charge_profile_max_summary">Always charges to %1$d mV, the voltage for a new battery: the most runtime per charge, but the battery wears faster</string>
+    <string name="charge_profile_min_summary">Always charges to %1$d mV, the voltage for a worn battery: less runtime per charge, slower wear</string>
+    <string name="charge_profile_limit_summary">Stops charging at %1$d%% and starts again at %2$d%%. The battery percentage stays accurate. The least wear</string>
     <!-- Modem (every device, see Modem.java) -->
     <string name="modem">Modem</string>
     <string name="modem_status">Modem status</string>

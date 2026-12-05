@@ -50,6 +50,16 @@ public final class Features {
                 && SystemProperties.getInt(ULTRA_DIM_DEFAULT_PROP, -1) > 0;
     }
 
+    /** FG aging profiles that can be forced (max / lowest stock). */
+    public static boolean hasAgingProfiles() {
+        return !SystemProperties.get(AGING_NODE_PROP, "").isEmpty();
+    }
+
+    /** Sony's LRC charge limit (stop charging at a percentage). */
+    public static boolean hasChargeLimit() {
+        return !SystemProperties.get(LRC_DIR_PROP, "").isEmpty();
+    }
+
     public static boolean hasCustomizationSelector(Context context) {
         try {
             context.getPackageManager().getPackageInfo(CS_PACKAGE_NAME, 0);

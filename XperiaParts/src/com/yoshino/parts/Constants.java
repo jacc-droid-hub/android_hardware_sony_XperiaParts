@@ -51,5 +51,15 @@ public class Constants {
 
     public static final String RENDER_RESOLUTION = "render_resolution";
 
+    public static final String CHARGE_PROFILE = "charge_profile";
+    // Set by XperiaParts (system), applied by init.xperiaparts.rc: stock, max, min, 80, 75
+    public static final String CHARGE_PROFILE_PROP = "persist.sys.xperiaparts.charge";
+    // Set by the device: its FG aging profiles (node, lowest level, their max voltages) and the
+    // power_supply dir with Sony's LRC charge limit
+    public static final String AGING_NODE_PROP = "ro.vendor.xperiaparts.aging.node";
+    public static final String AGING_MAX_MV_PROP = "ro.vendor.xperiaparts.aging.max_mv";
+    public static final String AGING_MIN_MV_PROP = "ro.vendor.xperiaparts.aging.min_mv";
+    public static final String LRC_DIR_PROP = "ro.vendor.xperiaparts.lrc.dir";
+
     public static final String CS_PACKAGE_NAME = "com.sonymobile.customizationselector";
 }

@@ -63,6 +63,18 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        android:key="battery"
+        android:title="@string/battery">
+
+        <ListPreference
+            android:icon="@drawable/ic_outline_battery_charging_24"
+            android:key="charge_profile"
+            android:title="@string/charge_profile"
+            android:dialogTitle="@string/charge_profile" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:key="display"
         android:title="@string/display">
 

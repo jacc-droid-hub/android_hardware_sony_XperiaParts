@@ -36,6 +36,7 @@ import androidx.preference.Preference;
 import androidx.preference.PreferenceFragment;
 import androidx.preference.SwitchPreference;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static com.yoshino.parts.Constants.*;
@@ -108,6 +109,7 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
 
         setUpModem();
         setUpRenderResolution();
+        setUpChargeProfile();
 
         findPreference(BUGREPORT_CAPTURE).setOnPreferenceClickListener(preference -> {
             final boolean started = BugReport.capture("XperiaParts");
@@ -223,6 +225,69 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
         });
         if (Modem.canSelect(context))
             findPreference(MODEM_CONFIG).setSummary(Modem.configSummary(context));
+    }
+
+    /**
+     * Charge profile: stock (Sony's charge_service lowers the profile as the battery ages), the
+     * highest or lowest stock profile forced, or Sony's LRC charge limit at 80/75 %. Applied by
+     * init.xperiaparts.rc from persist.sys.xperiaparts.charge.
+     */
+    private void setUpChargeProfile() {
+        final ListPreference pref = findPreference(CHARGE_PROFILE);
+        final boolean aging = Features.hasAgingProfiles();
+        final boolean limit = Features.hasChargeLimit();
+        if (!aging && !limit) {
+            findPreference("battery").setVisible(false);
+            return;
+        }
+        final int maxMv = SystemProperties.getInt(AGING_MAX_MV_PROP, 0);
+        final int minMv = SystemProperties.getInt(AGING_MIN_MV_PROP, 0);
+        final List<CharSequence> entries = new ArrayList<>();
+        final List<CharSequence> values = new ArrayList<>();
+        entries.add(getString(R.string.charge_profile_stock));
+        values.add("stock");
+        if (aging) {
+            entries.add(getString(R.string.charge_profile_max, maxMv));
+            values.add("max");
+            entries.add(getString(R.string.charge_profile_min, minMv));
+            values.add("min");
+        }
+        if (limit) {
+            entries.add(getString(R.string.charge_profile_limit, 80));
+            values.add("80");
+            entries.add(getString(R.string.charge_profile_limit, 75));
+            values.add("75");
+        }
+        pref.setEntries(entries.toArray(new CharSequence[0]));
+        pref.setEntryValues(values.toArray(new CharSequence[0]));
+        String current = SystemProperties.get(CHARGE_PROFILE_PROP, "stock");
+        if (!values.contains(current))
+            current = "stock";
+        pref.setValue(current);
+        pref.setSummary(chargeProfileSummary(current, maxMv, minMv));
+        pref.setOnPreferenceChangeListener((preference, newValue) -> {
+            final String value = (String) newValue;
+            SystemProperties.set(CHARGE_PROFILE_PROP, value);
+            preference.setSummary(chargeProfileSummary(value, maxMv, minMv));
+            return true;
+        });
+    }
+
+    private String chargeProfileSummary(String value, int maxMv, int minMv) {
+        switch (value) {
+            case "max":
+                return getString(R.string.charge_profile_max_summary, maxMv);
+            case "min":
+                return getString(R.string.charge_profile_min_summary, minMv);
+            case "80":
+                return getString(R.string.charge_profile_limit_summary, 80, 75);
+            case "75":
+                return getString(R.string.charge_profile_limit_summary, 75, 70);
+            default:
+                // Without aging profiles (XA2) stock simply charges to full
+                return getString(Features.hasAgingProfiles() ? R.string.charge_profile_stock_summary
+                        : R.string.charge_profile_stock_full_summary);
+        }
     }
 
     private void setUpRenderResolution() {
