@@ -153,8 +153,11 @@ public class Configurator {
             saveConfigurationKey();
             if (mConfigId != null)
                 MiscTA.write(TA_AC_VERSION, mConfigId);
-            if (!TextUtils.isEmpty(mModem))
-                new ModemConfiguration(getPreferences()).setConfiguration(mModem);
+            if (!TextUtils.isEmpty(mModem)
+                    && new ModemConfiguration(getPreferences()).setConfiguration(mModem)) {
+                // The SIM's choice replaces what the user forced in XperiaParts
+                Settings.System.putString(mContext.getContentResolver(), EventReceiver.MODEM_FORCED, "");
+            }
         }
     }
 }

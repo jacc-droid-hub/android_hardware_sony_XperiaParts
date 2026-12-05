@@ -23,8 +23,8 @@
     <string name="glove_mode_summary">Allow screen to respond to touch with gloves on</string>
     <string name="smart_stamina_mode">Touch power saving</string>
     <string name="smart_stamina_summary">Scan for touches less often to save battery. Touch may feel slightly less responsive</string>
-    <string name="sony_modem_notification">Sony Modem Notification</string>
-    <string name="sony_modem_notification_summary">Show notification on boot</string>
+    <string name="sony_modem_notification">Modem notification</string>
+    <string name="sony_modem_notification_summary">Shows the applied modem config and the SIM in a silent notification</string>
     <string name="logs">Logs</string>
     <string name="logs_summary">CustomizationSelector\'s log (cs.log)</string>
     <string name="logs_mcfg_summary">The modem switcher\'s and ModemConfig\'s messages since boot</string>
@@ -35,7 +35,7 @@
     <string name="ultra_dim_label_enabled">Restore screen brightness</string>
     <string name="ultra_dim_label_disabled">Reduce screen brightness</string>
 
-    <!-- Modem (MCFG devices) -->
+    <!-- Modem (every device, see Modem.java) -->
     <string name="modem">Modem</string>
     <string name="modem_status">Modem status</string>
     <string name="modem_status_summary">Active profile: %1$s\nSIM config: %2$s\nSelection: %3$s</string>
@@ -44,7 +44,7 @@
     <string name="modem_status_radio_off">unknown (radio off)</string>
     <string name="modem_status_not_ready">not ready</string>
     <string name="modem_status_slot">SIM %1$d:</string>
-    <string name="modem_status_qcom_auto">Selection: automatic, by the modem from the SIM</string>
+    <string name="modem_status_qcom_auto">automatic, by the modem from the SIM</string>
     <string name="modem_status_none">none</string>
     <string name="modem_status_no_sim">none (no SIM)</string>
     <string name="modem_status_auto">automatic, from the SIM</string>
@@ -53,9 +53,9 @@
     <string name="modem_config">Modem config</string>
     <string name="modem_config_auto">Automatic (from the SIM)</string>
     <string name="modem_config_summary">%1$s. Forcing a profile is for carriers the automatic choice gets wrong</string>
-    <string name="modem_config_cs_summary">Automatic from the SIM. Forcing a profile is for carriers the automatic choice gets wrong</string>
-    <string name="modem_status_cs_summary">The config the switcher applied, and its report</string>
     <string name="modem_status_sim_present">present</string>
+    <string name="modem_channel">Modem config</string>
+    <string name="modem_status_failed">%1$s (failed to apply)</string>
     <string name="modem_notification_slot">Slot %1$d</string>
     <string name="modem_notification_applied">Applied: %1$s</string>
     <string name="modem_notification_sim">SIM: %1$s</string>
@@ -82,10 +82,10 @@
     <!-- Debugging -->
     <string name="debugging">Debugging</string>
     <string name="bugreport_capture">Capture bug report</string>
-    <string name="bugreport_capture_summary">Saves logcat, dmesg, the last boot\'s kernel log, and crash reports. A notification lets you share it when it\'s done (1 to 2 minutes)</string>
+    <string name="bugreport_capture_summary">Saves logcat, dmesg, the last boot\'s kernel log, and crash reports. When it\'s done (1 to 2 minutes), tap its notification to share it or save it to Downloads</string>
     <string name="bugreport_auto">Capture automatically on system crashes</string>
     <string name="bugreport_auto_summary">Takes a bug report when the system, a system app or a native service crashes or hangs, or after a crash reboot (at most one every 15 minutes). Keeps a silent notification with a capture button</string>
-    <string name="crash_watch_channel">Crash capture</string>
+    <string name="crash_watch_channel">Bug reporting</string>
     <string name="crash_watch_title">Crash capture is on</string>
     <string name="crash_watch_text">Bug reports are taken automatically on system crashes</string>
     <string name="persist_logs">Keep logs across reboots</string>
@@ -93,4 +93,13 @@
     <string name="bugreport_tile">Bug report</string>
     <string name="bugreport_started">Capturing a bug report. A notification will appear when it\'s ready</string>
     <string name="bugreport_failed">Couldn\'t start a bug report</string>
+    <!-- Title and text of an automatic report's notification (Shell shows them) -->
+    <string name="bugreport_auto_title">Automatic: %1$s</string>
+    <string name="bugreport_crash_title">Crash: %1$s</string>
+    <string name="bugreport_crash_description">%1$s at %2$s</string>
+    <string name="bugreport_reboot_title">Crash reboot: %1$s</string>
+    <!-- Share target for finished reports -->
+    <string name="bugreport_save">Save to Downloads</string>
+    <string name="bugreport_saved">Saved to Download/Bugreports: %1$s</string>
+    <string name="bugreport_save_failed">Couldn\'t save the bug report</string>
 </resources>

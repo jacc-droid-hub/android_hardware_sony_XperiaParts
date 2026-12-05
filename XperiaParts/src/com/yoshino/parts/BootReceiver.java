@@ -45,12 +45,13 @@ public class BootReceiver extends BroadcastReceiver {
 
         QSUltraDim.init(context);
 
-        McfgModem.notifyStatus(context);
+        Modem.notifyStatus(context);
 
         BugReport.applyPersistLogs(context);
         CrashWatchService.update(context);
         final String bootReason = SystemProperties.get("sys.boot.reason", "");
         if (BugReport.isCrashBootReason(bootReason))
-            BugReport.captureAutomatically(context, "boot reason " + bootReason);
+            BugReport.captureAutomatically(context, "boot reason " + bootReason,
+                    context.getString(R.string.bugreport_reboot_title, bootReason), null);
     }
 }

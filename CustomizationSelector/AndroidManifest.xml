@@ -96,6 +96,14 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
+        <!-- XperiaParts' modem config picker (sender must hold REBOOT: system apps only) -->
+        <receiver android:name="com.sonymobile.customizationselector.ModemCommandReceiver"
+            android:exported="true"
+            android:permission="android.permission.REBOOT">
+            <intent-filter>
+                <action android:name="com.sonymobile.customizationselector.action.SET_MODEM" />
+            </intent-filter>
+        </receiver>
         <receiver android:name="com.sonymobile.customizationselector.MasterClearReceiver">
             <intent-filter>
                 <action android:name="android.intent.action.MASTER_CLEAR_NOTIFICATION" />

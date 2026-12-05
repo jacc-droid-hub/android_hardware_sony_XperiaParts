@@ -68,29 +68,37 @@ public final class QcomModem {
         }
     }
 
+    /** Same three lines as the other devices; per slot ("SIM 1: ..., SIM 2: ...") on dual SIM. */
     private static String query(Context context, Class<?> hookClass, Object hook) {
         final TelephonyManager tm = context.getSystemService(TelephonyManager.class);
         final SubscriptionManager sm = context.getSystemService(SubscriptionManager.class);
         final int slots = Math.max(1, tm.getPhoneCount());
-        final StringBuilder text = new StringBuilder();
+        final StringBuilder active = new StringBuilder();
+        final StringBuilder sim = new StringBuilder();
         for (int slot = 0; slot < slots; slot++) {
-            if (text.length() > 0)
-                text.append('\n');
-            if (slots > 1)
-                text.append(context.getString(R.string.modem_status_slot, slot + 1)).append(' ');
+            if (slot > 0) {
+                active.append(", ");
+                sim.append(", ");
+            }
+            if (slots > 1) {
+                final String prefix = context.getString(R.string.modem_status_slot, slot + 1) + " ";
+                active.append(prefix);
+                sim.append(prefix);
+            }
             final String unavailable = SimStatus.unavailable(context, slot);
             if (unavailable != null) {
-                text.append(unavailable);
+                active.append(context.getString(R.string.modem_status_none));
+                sim.append(unavailable);
                 continue;
             }
-            text.append(profile(context, hookClass, hook, slot));
+            active.append(profile(context, hookClass, hook, slot));
             final SubscriptionInfo info = sm.getActiveSubscriptionInfoForSimSlotIndex(slot);
-            if (info != null && info.getMccString() != null && info.getMncString() != null)
-                text.append(" (").append(info.getMccString()).append('-')
-                        .append(info.getMncString()).append(')');
+            sim.append(info != null && info.getMccString() != null && info.getMncString() != null
+                    ? info.getMccString() + "-" + info.getMncString()
+                    : context.getString(R.string.modem_status_sim_present));
         }
-        text.append('\n').append(context.getString(R.string.modem_status_qcom_auto));
-        return text.toString();
+        return context.getString(R.string.modem_status_summary, active, sim,
+                context.getString(R.string.modem_status_qcom_auto));
     }
 
     /**

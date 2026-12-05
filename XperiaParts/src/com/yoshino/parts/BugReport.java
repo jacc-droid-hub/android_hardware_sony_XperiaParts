@@ -8,6 +8,7 @@ import android.os.SystemProperties;
 import android.provider.Settings;
 import android.util.Log;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
@@ -50,14 +51,44 @@ public final class BugReport {
 
     private BugReport() {}
 
+    // Shell shows these as the finished report's notification title and text (dumpstate passes
+    // them on; the same thing ActivityManager's requestBugReportWithDescription does)
+    private static final String TITLE_PROP = "dumpstate.options.title";
+    private static final String DESCRIPTION_PROP = "dumpstate.options.description";
+    private static final int MAX_TITLE = 50;
+    private static final int MAX_DESCRIPTION_BYTES = 91;
+
     /** Starts a full bug report. Returns false if the system refused. */
     public static boolean capture(String reason) {
+        return capture(reason, null, null);
+    }
+
+    /**
+     * Starts a full bug report whose notification says what it's about (title and description
+     * may be null). Returns false if the system refused.
+     */
+    public static boolean capture(String reason, String title, String description) {
         Log.i(TAG, "Capturing a bug report: " + reason);
+        if (title != null) {
+            try {
+                SystemProperties.set(DESCRIPTION_PROP, description == null ? ""
+                        : truncateBytes(description, MAX_DESCRIPTION_BYTES));
+                SystemProperties.set(TITLE_PROP, title.length() > MAX_TITLE
+                        ? title.substring(0, MAX_TITLE - 1) + "\u2026" : title);
+            } catch (RuntimeException e) {
+                Log.w(TAG, "Couldn't set the bug report title", e);
+            }
+        }
         try {
             ActivityManager.getService().requestBugReport(ActivityManager.BUGREPORT_OPTION_FULL);
             return true;
         } catch (RemoteException | SecurityException | IllegalStateException e) {
             Log.e(TAG, "Bug report request failed", e);
+            if (title != null) {
+                // Don't leave the title for the next report
+                SystemProperties.set(TITLE_PROP, "");
+                SystemProperties.set(DESCRIPTION_PROP, "");
+            }
             return false;
         }
     }
@@ -72,6 +103,16 @@ public final class BugReport {
 
     /** Captures a report for a system problem, unless turned off or one was taken recently. */
     public static void captureAutomatically(Context context, String reason) {
+        captureAutomatically(context, reason,
+                context.getString(R.string.bugreport_auto_title, reason), null);
+    }
+
+    /**
+     * Same, with what to show on the finished report's notification: e.g. title
+     * "Crash: com.android.phone", description "system_app_crash at 14:03".
+     */
+    public static void captureAutomatically(Context context, String reason, String title,
+            String description) {
         if (!isAutoEnabled(context))
             return;
 
@@ -85,7 +126,14 @@ public final class BugReport {
             return;
         }
         prefs.edit().putLong(PREF_LAST_AUTO, now).apply();
-        capture("automatic, " + reason);
+        capture("automatic, " + reason, title, description);
+    }
+
+    private static String truncateBytes(String text, int max) {
+        String s = text;
+        while (s.getBytes(StandardCharsets.UTF_8).length > max)
+            s = s.substring(0, s.length() - 1);
+        return s;
     }
 
     /** Boot reasons that mean the last boot ended in a crash or hang rather than a reboot. */

@@ -22,8 +22,8 @@
     <string name="glove_mode_summary">Ermöglicht, auf Berührungen des Bildschirms mit Handschuhen zu reagieren</string>
     <string name="smart_stamina_mode">Touch-Energiesparmodus</string>
     <string name="smart_stamina_summary">Seltener nach Berührungen suchen, um Akku zu sparen. Der Touchscreen reagiert eventuell etwas träger</string>
-    <string name="sony_modem_notification">Sony Modem Benachrichtigung</string>
-    <string name="sony_modem_notification_summary">Benachrichtigung beim Booten anzeigen</string>
+    <string name="sony_modem_notification">Modem-Benachrichtigung</string>
+    <string name="sony_modem_notification_summary">Zeigt die aktive Modem-Konfiguration und die SIM in einer stillen Benachrichtigung</string>
     <string name="logs">Logs</string>
     <string name="cancel_button_label">Abbrechen</string>
     <string name="ultra_dim_name">Ultra-Dim</string>

@@ -58,17 +58,34 @@
         </activity>
 
         <activity
-            android:name=".McfgSwitcherActivity"
+            android:name=".ModemConfigActivity"
             android:exported="false" />
 
         <activity
             android:name=".ModemLogActivity"
             android:exported="false" />
 
+        <!-- "Save to Downloads" when sharing a finished bug report from its notification -->
+        <activity
+            android:name=".BugReportSaveActivity"
+            android:label="@string/bugreport_save"
+            android:icon="@drawable/ic_outline_bug_report_24"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:excludeFromRecents="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/vnd.android.bugreport" />
+            </intent-filter>
+        </activity>
+
         <receiver android:name=".ModemEventReceiver">
             <intent-filter>
                 <action android:name="android.telephony.action.CARRIER_CONFIG_CHANGED" />
                 <action android:name="android.intent.action.AIRPLANE_MODE" />
+                <action android:name="com.yoshino.parts.action.MODEM_STATUS_CHANGED" />
             </intent-filter>
         </receiver>
 

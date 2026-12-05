@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Same layout as CustomizationSelector's modem picker (modem_handling.xml), framework widgets -->
+<!-- The modem config picker on every device (ModemConfigActivity) -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"

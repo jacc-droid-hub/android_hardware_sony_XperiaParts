@@ -46,36 +46,40 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
         return new Intent().setClassName(CS_PACKAGE_NAME, CS_PACKAGE_NAME + "." + className);
     }
 
-    // Keeps the MCFG status current while the page is open: a SIM change updates ModemConfig's
-    // props a moment after the broadcast, so refresh again shortly after each one
+    // Keeps the modem status current while the page is open: a SIM change updates the
+    // switcher's props a moment after the broadcast, so refresh again shortly after each one
     private final Handler mHandler = new Handler();
-    private final Runnable mRefreshMcfg = this::updateMcfgSummaries;
+    private final Runnable mRefreshModem = this::updateModemSummaries;
     private final BroadcastReceiver mSimReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
-            updateMcfgSummaries();
-            mHandler.removeCallbacks(mRefreshMcfg);
-            mHandler.postDelayed(mRefreshMcfg, 2000);
+            updateModemSummaries();
+            mHandler.removeCallbacks(mRefreshModem);
+            mHandler.postDelayed(mRefreshModem, 2000);
         }
     };
+    private boolean mSimReceiverRegistered;
 
     @Override
     public void onResume() {
         super.onResume();
-        if (!McfgModem.isSupported() && !QcomModem.isSupported())
+        if (Modem.type(getContext()) == Modem.Type.NONE)
             return;
-        updateMcfgSummaries();
+        updateModemSummaries();
         final IntentFilter filter = new IntentFilter("android.intent.action.SIM_STATE_CHANGED");
         filter.addAction(CarrierConfigManager.ACTION_CARRIER_CONFIG_CHANGED);
         filter.addAction(Intent.ACTION_AIRPLANE_MODE_CHANGED);
+        filter.addAction(ModemEventReceiver.ACTION_MODEM_STATUS_CHANGED);
         getContext().registerReceiver(mSimReceiver, filter);
+        mSimReceiverRegistered = true;
     }
 
     @Override
     public void onPause() {
-        if (McfgModem.isSupported() || QcomModem.isSupported()) {
+        if (mSimReceiverRegistered) {
             getContext().unregisterReceiver(mSimReceiver);
-            mHandler.removeCallbacks(mRefreshMcfg);
+            mHandler.removeCallbacks(mRefreshModem);
+            mSimReceiverRegistered = false;
         }
         super.onPause();
     }
@@ -137,11 +141,8 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
                 SystemProperties.set(SMART_STAMINA_PROP, Features.smartStaminaValue((boolean) o));
                 break;
             case CS_NOTIFICATION:
-                if (McfgModem.isSupported()) {
-                    McfgModem.setNotificationEnabled(preference.getContext(), enabled);
-                    return true;
-                }
-                break;
+                Modem.setNotificationEnabled(preference.getContext(), enabled);
+                return true;
             case AUTO_BUGREPORT:
                 Settings.System.putInt(preference.getContext().getContentResolver(), AUTO_BUGREPORT, enabled ? 1 : 0);
                 CrashWatchService.update(preference.getContext());
@@ -158,9 +159,8 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
     }
 
     /**
-     * One Modem section for every device. Sony's tar.mbn switcher (yoshino, nile) is driven by
-     * CustomizationSelector, MCFG devices (tama) by XperiaParts itself, and edo's modem picks its
-     * profile on its own (status only).
+     * One Modem section for every device, from Modem: the status (not a page), the config
+     * picker and the notification where a config can be picked, and the switcher's logs.
      */
     private void setUpModem() {
         final Preference status = findPreference(MODEM_STATUS);
@@ -168,72 +168,61 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
         final SwitchPreference notification = findPreference(CS_NOTIFICATION);
         final Preference logs = findPreference(MODEM_LOGS);
 
-        if (QcomModem.isSupported()) {
-            config.setVisible(false);
-            notification.setVisible(false);
-            logs.setVisible(false);
-            status.setSummary(R.string.modem_status_loading);
-            return;
-        }
-
-        final boolean cs = Features.hasCustomizationSelector(getContext());
-        if (!cs && !McfgModem.isSupported()) {
+        final Modem.Type type = Modem.type(getContext());
+        if (type == Modem.Type.NONE) {
             findPreference("modem").setVisible(false);
             return;
         }
 
-        notification.setChecked(Settings.System.getInt(getContext().getContentResolver(),
-                CS_NOTIFICATION, 0) == 1);
-        notification.setOnPreferenceChangeListener(this);
+        status.setSelectable(false);
+        status.setSummary(R.string.modem_status_loading);
 
-        if (cs) {
-            status.setSummary(R.string.modem_status_cs_summary);
-            status.setOnPreferenceClickListener(preference -> {
-                preference.getContext().startActivity(make_CS_ActivityIntent("StatusActivity"));
-                return true;
-            });
-            config.setSummary(R.string.modem_config_cs_summary);
+        final boolean canSelect = Modem.canSelect(getContext());
+        config.setVisible(canSelect);
+        notification.setVisible(canSelect);
+        if (canSelect) {
             config.setOnPreferenceClickListener(preference -> {
-                preference.getContext().startActivity(make_CS_ActivityIntent("ModemSwitcherActivity"));
+                preference.getContext().startActivity(new Intent(preference.getContext(),
+                        ModemConfigActivity.class));
                 return true;
             });
-            logs.setSummary(R.string.logs_summary);
-            logs.setOnPreferenceClickListener(preference -> {
-                preference.getContext().startActivity(make_CS_ActivityIntent("LogActivity"));
-                return true;
-            });
-            return;
+            notification.setChecked(Modem.isNotificationEnabled(getContext()));
+            notification.setOnPreferenceChangeListener(this);
         }
 
-        status.setSelectable(false);
-        config.setOnPreferenceClickListener(preference -> {
-            preference.getContext().startActivity(new Intent(preference.getContext(),
-                    McfgSwitcherActivity.class));
-            return true;
-        });
-        logs.setSummary(R.string.logs_mcfg_summary);
-        logs.setOnPreferenceClickListener(preference -> {
-            preference.getContext().startActivity(new Intent(preference.getContext(),
-                    ModemLogActivity.class));
-            return true;
-        });
-        updateMcfgSummaries();
+        switch (type) {
+            case CS:
+                logs.setSummary(R.string.logs_summary);
+                logs.setOnPreferenceClickListener(preference -> {
+                    preference.getContext().startActivity(make_CS_ActivityIntent("LogActivity"));
+                    return true;
+                });
+                break;
+            case MCFG:
+                logs.setSummary(R.string.logs_mcfg_summary);
+                logs.setOnPreferenceClickListener(preference -> {
+                    preference.getContext().startActivity(new Intent(preference.getContext(),
+                            ModemLogActivity.class));
+                    return true;
+                });
+                break;
+            default:
+                logs.setVisible(false);
+        }
+        updateModemSummaries();
     }
 
-    private void updateMcfgSummaries() {
-        if (getContext() == null)
+    private void updateModemSummaries() {
+        final Context context = getContext();
+        if (context == null || Modem.type(context) == Modem.Type.NONE)
             return;
-        if (QcomModem.isSupported()) {
-            QcomModem.readStatus(getContext(), text -> {
-                final Preference status = findPreference(MODEM_STATUS);
-                if (status != null && isAdded())
-                    status.setSummary(text);
-            });
-            return;
-        }
-        findPreference(MODEM_STATUS).setSummary(McfgModem.statusText(getContext()));
-        findPreference(MODEM_CONFIG).setSummary(getString(R.string.modem_config_summary,
-                McfgModem.isForced() ? McfgModem.forcedId() : getString(R.string.modem_config_auto)));
+        Modem.readStatus(context, text -> {
+            final Preference status = findPreference(MODEM_STATUS);
+            if (status != null && isAdded())
+                status.setSummary(text);
+        });
+        if (Modem.canSelect(context))
+            findPreference(MODEM_CONFIG).setSummary(Modem.configSummary(context));
     }
 
     private void setUpRenderResolution() {

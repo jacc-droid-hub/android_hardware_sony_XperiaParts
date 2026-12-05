@@ -3,7 +3,6 @@ package com.yoshino.parts;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.os.Bundle;
-import android.os.PowerManager;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.widget.ArrayAdapter;
@@ -17,33 +16,31 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Modem config picker for MCFG devices, laid out like CustomizationSelector's on the others:
- * the selection and the active profile, a button back to automatic, and a searchable list.
- * Picking forces that profile from the next boot (the switcher applies it before the modem starts).
+ * The modem config picker on every device that can pick one (see Modem): the selection and the
+ * active config, a button back to automatic, and a searchable list. Picking forces that config
+ * and restarts the phone so the modem loads it.
  */
-public class McfgSwitcherActivity extends Activity {
+public class ModemConfigActivity extends Activity {
 
     private ListView mList;
-    private final List<McfgModem.Profile> mProfiles = new ArrayList<>();
+    private final List<Modem.Profile> mProfiles = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle bundle) {
         super.onCreate(bundle);
-        setContentView(R.layout.mcfg_switcher);
+        setContentView(R.layout.modem_config);
         setTitle(R.string.modem_config);
 
-        ((TextView) findViewById(R.id.selection)).setText(McfgModem.isForced()
-                ? getString(R.string.modem_status_forced, McfgModem.forcedId())
-                : getString(R.string.modem_status_auto));
-        final String active = McfgModem.label(McfgModem.activeProfile());
+        ((TextView) findViewById(R.id.selection)).setText(Modem.selection(this));
+        final String active = Modem.active(this, 0);
         ((TextView) findViewById(R.id.current_modem)).setText(active.isEmpty()
                 ? getString(R.string.modem_status_none) : active);
 
         final Button restore = findViewById(R.id.restore_button);
-        restore.setEnabled(McfgModem.isForced());
+        restore.setEnabled(Modem.isForced(this));
         restore.setOnClickListener(v -> confirm(getString(R.string.modem_config_auto), null));
 
-        mProfiles.addAll(McfgModem.profiles());
+        mProfiles.addAll(Modem.profiles(this));
         mList = findViewById(R.id.modem_list);
         show("");
         ((EditText) findViewById(R.id.search_modem)).addTextChangedListener(new TextWatcher() {
@@ -62,13 +59,12 @@ public class McfgSwitcherActivity extends Activity {
 
     private void show(String search) {
         final String query = search.toLowerCase(Locale.ROOT);
-        final List<McfgModem.Profile> shown = new ArrayList<>();
+        final List<Modem.Profile> shown = new ArrayList<>();
         final List<String> labels = new ArrayList<>();
-        for (McfgModem.Profile p : mProfiles) {
-            final String label = p.label() + " (" + p.id + ")";
-            if (label.toLowerCase(Locale.ROOT).contains(query)) {
+        for (Modem.Profile p : mProfiles) {
+            if (p.label.toLowerCase(Locale.ROOT).contains(query)) {
                 shown.add(p);
-                labels.add(label);
+                labels.add(p.label);
             }
         }
         mList.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, labels));
@@ -76,18 +72,12 @@ public class McfgSwitcherActivity extends Activity {
                 confirm(labels.get(position), shown.get(position).id));
     }
 
-    /** Apply a forced profile id, or automatic selection for null, then offer the reboot. */
+    /** Apply a forced config id, or automatic selection for null, then restart. */
     private void confirm(String what, String id) {
         new AlertDialog.Builder(this)
                 .setTitle(R.string.modem_verify_title)
                 .setMessage(getString(R.string.modem_verify_text, what))
-                .setPositiveButton(R.string.modem_reboot_now, (d, w) -> {
-                    if (id == null)
-                        McfgModem.setAutomatic();
-                    else
-                        McfgModem.force(id);
-                    getSystemService(PowerManager.class).reboot(null);
-                })
+                .setPositiveButton(R.string.modem_reboot_now, (d, w) -> Modem.apply(this, id))
                 .setNegativeButton(R.string.cancel_button_label, null)
                 .show();
     }

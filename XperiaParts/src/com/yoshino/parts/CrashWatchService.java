@@ -12,7 +12,10 @@ import android.content.IntentFilter;
 import android.os.DropBoxManager;
 import android.os.IBinder;
 import android.util.Log;
+import android.text.format.DateFormat;
 import android.widget.Toast;
+
+import java.util.Date;
 
 /**
  * Watches the dropbox for system crashes and captures a bug report when one happens. The
@@ -30,10 +33,45 @@ public class CrashWatchService extends Service {
         @Override
         public void onReceive(Context context, Intent intent) {
             final String tag = intent.getStringExtra(DropBoxManager.EXTRA_TAG);
-            if (BugReport.isAutoTag(tag))
-                BugReport.captureAutomatically(context, tag);
+            if (!BugReport.isAutoTag(tag))
+                return;
+            final long time = intent.getLongExtra(DropBoxManager.EXTRA_TIME,
+                    System.currentTimeMillis());
+            final String what = crashedProcess(context, tag, time);
+            final String title = what != null
+                    ? context.getString(R.string.bugreport_crash_title, what)
+                    : context.getString(R.string.bugreport_auto_title, tag);
+            final String description = context.getString(R.string.bugreport_crash_description,
+                    tag, DateFormat.getTimeFormat(context).format(new Date(time)));
+            BugReport.captureAutomatically(context, tag, title, description);
         }
     };
+
+    /**
+     * What crashed, from the dropbox entry: "Process: x" (Java crashes, ANRs), "Cmd line: x"
+     * or ">>> x <<<" (native crashes and tombstones). Null if it can't be read.
+     */
+    private static String crashedProcess(Context context, String tag, long time) {
+        final DropBoxManager dropbox = context.getSystemService(DropBoxManager.class);
+        try (DropBoxManager.Entry entry = dropbox.getNextEntry(tag, time - 1)) {
+            final String text = entry != null ? entry.getText(8192) : null;
+            if (text == null)
+                return null;
+            for (String line : text.split("\n")) {
+                if (line.startsWith("Process: "))
+                    return line.substring("Process: ".length()).trim();
+                if (line.startsWith("Cmd line: "))
+                    return line.substring("Cmd line: ".length()).trim();
+                final int start = line.indexOf(">>> ");
+                final int end = line.indexOf(" <<<");
+                if (start >= 0 && end > start)
+                    return line.substring(start + 4, end).trim();
+            }
+        } catch (RuntimeException e) {
+            Log.w(TAG, "Couldn't read the " + tag + " entry", e);
+        }
+        return null;
+    }
 
     /** Starts or stops the service to match the setting. */
     public static void update(Context context) {
