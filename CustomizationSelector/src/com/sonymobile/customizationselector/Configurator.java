@@ -85,7 +85,10 @@ public class Configurator {
         String taValue = MiscTA.readString(TA_AC_VERSION);
         CSLog.d(TAG, "evaluateCarrierConfigId: config_id=" + ID + " property=" + taProp + " TA-value=" + taValue);
 
-        return (ID == null || ID.equals(taProp)) ? null : ID;
+        // Stock firmware mirrors TA 2212 into ro.semc.version.cust.active at boot; nothing does
+        // here, so the property is empty. Treat an ID already in TA as applied too, or every
+        // SIM change asked for a reboot that changed nothing.
+        return (ID == null || ID.equals(taProp) || ID.equals(taValue)) ? null : ID;
     }
 
     private String evaluateModem(String modem) {
