@@ -144,7 +144,7 @@ public final class McfgModem {
         final String active = label(activeProfile());
         // ModemConfig's prop is persistent and keeps the last SIM's id after the SIM is removed
         final String unavailable = SimStatus.unavailable(context, 0);
-        final String sim = unavailable != null ? unavailable : simConfigId();
+        final String sim = unavailable != null ? unavailable : Modem.simLabel(context, 0);
         final String selection = isForced()
                 ? context.getString(R.string.modem_status_forced, forcedId())
                 : context.getString(R.string.modem_status_auto);

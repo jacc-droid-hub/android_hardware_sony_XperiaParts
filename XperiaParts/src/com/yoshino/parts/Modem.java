@@ -116,7 +116,7 @@ public final class Modem {
             case CS:
                 final String active = CsModem.active(context);
                 final String unavailable = SimStatus.unavailable(context, 0);
-                final String sim = unavailable != null ? unavailable : csSim(context);
+                final String sim = unavailable != null ? unavailable : simLabel(context, 0);
                 done.accept(context.getString(R.string.modem_status_summary,
                         active.isEmpty() ? context.getString(R.string.modem_status_none) : active,
                         sim.isEmpty() ? context.getString(R.string.modem_status_none) : sim,
@@ -136,12 +136,15 @@ public final class Modem {
     }
 
     /**
-     * CS devices: the config id CustomizationSelector matched plus the MCC-MNC
-     * ("S264.6 (310-240)"), or just the MCC-MNC for a SIM it has no config for.
+     * The SIM line everywhere: the config id the switcher matched (CustomizationSelector's on CS
+     * devices, ModemConfig's on MCFG ones) plus the MCC-MNC, e.g. "S264.6 (310-240)", or just
+     * the MCC-MNC when there's no id (a SIM without a config, or edo).
      */
-    private static String csSim(Context context) {
-        final String id = CsModem.simConfig();
-        final String mccMnc = mccMnc(context, 0);
+    static String simLabel(Context context, int slot) {
+        final Type type = type(context);
+        final String id = type == Type.CS ? CsModem.simConfig()
+                : type == Type.MCFG && slot == 0 ? McfgModem.simConfigId() : "";
+        final String mccMnc = mccMnc(context, slot);
         if (id.isEmpty())
             return mccMnc;
         return mccMnc.isEmpty() ? id : id + " (" + mccMnc + ")";
@@ -219,7 +222,7 @@ public final class Modem {
                     active.isEmpty() ? context.getString(R.string.modem_status_none) : active);
             String sim = SimStatus.unavailable(context, slot);
             if (sim == null) {
-                sim = cs ? csSim(context) : mccMnc(context, slot);
+                sim = simLabel(context, slot);
                 if (sim.isEmpty())
                     sim = context.getString(R.string.modem_status_sim_present);
             }
