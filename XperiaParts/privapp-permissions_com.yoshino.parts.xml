@@ -19,5 +19,6 @@
         <permission name="android.permission.DUMP" />
         <permission name="android.permission.READ_LOGS" />
         <permission name="android.permission.REBOOT" />
+        <permission name="android.permission.SUBSTITUTE_NOTIFICATION_APP_NAME" />
     </privapp-permissions>
 </permissions>
