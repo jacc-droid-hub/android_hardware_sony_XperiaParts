@@ -318,11 +318,19 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
         }
     }
 
+    /**
+     * Escaped for ListPreference, which runs its summary through String.format (a bare % in
+     * "Charges to 100%" crashed the screen).
+     */
     private String chargeLimitSummary(String value) {
-        if ("off".equals(value))
-            return getString(R.string.charge_limit_off_summary);
-        final int pct = Integer.parseInt(value);
-        return getString(R.string.charge_limit_summary, pct, pct - 5);
+        final String text;
+        if ("off".equals(value)) {
+            text = getString(R.string.charge_limit_off_summary);
+        } else {
+            final int pct = Integer.parseInt(value);
+            text = getString(R.string.charge_limit_summary, pct, pct - 5);
+        }
+        return text.replace("%", "%%");
     }
 
     private void setUpRenderResolution() {
