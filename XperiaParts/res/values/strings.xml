@@ -35,18 +35,21 @@
     <string name="ultra_dim_label_enabled">Restore screen brightness</string>
     <string name="ultra_dim_label_disabled">Reduce screen brightness</string>
 
-    <!-- Battery: charge profile -->
+    <!-- Battery: charge profile and charge limit -->
     <string name="battery">Battery</string>
     <string name="charge_profile">Charge profile</string>
-    <string name="charge_profile_stock">Stock</string>
+    <string name="charge_profile_stock">Stock (%1$d → %2$d mV as the battery ages)</string>
     <string name="charge_profile_max">Maximum (%1$d mV)</string>
     <string name="charge_profile_min">Lowest stock (%1$d mV)</string>
-    <string name="charge_profile_limit">Limit charging to %1$d%%</string>
-    <string name="charge_profile_stock_summary">Stock: the phone lowers its charge voltage as the battery ages, to make it last longer</string>
-    <string name="charge_profile_stock_full_summary">Stock: charges fully (this phone has one charge voltage)</string>
+    <string name="charge_profile_stock_summary">Stock: Sony\'s charge service lowers the charge voltage from %1$d to %2$d mV as the battery ages, to make it last longer</string>
+    <string name="charge_profile_single_summary">Only one stock profile (%1$d mV)</string>
     <string name="charge_profile_max_summary">Always charges to %1$d mV, the voltage for a new battery: the most runtime per charge, but the battery wears faster</string>
     <string name="charge_profile_min_summary">Always charges to %1$d mV, the voltage for a worn battery: less runtime per charge, slower wear</string>
-    <string name="charge_profile_limit_summary">Stops charging at %1$d%% and starts again at %2$d%%. The battery percentage stays accurate. The least wear</string>
+    <string name="charge_limit">Charge limit</string>
+    <string name="charge_limit_off">Off</string>
+    <string name="charge_limit_entry">%1$d%% (resumes at %2$d%%)</string>
+    <string name="charge_limit_off_summary">Charges to 100%</string>
+    <string name="charge_limit_summary">Stops charging at %1$d%% and starts again at %2$d%%. The battery percentage stays accurate</string>
     <!-- Modem (every device, see Modem.java) -->
     <string name="modem">Modem</string>
     <string name="modem_status">Modem status</string>

@@ -105,6 +105,7 @@ public class CrashWatchService extends Service {
                 .setContentIntent(open)
                 .addAction(new Notification.Action.Builder(null,
                         getString(R.string.bugreport_capture), capture).build())
+                .addExtras(Modem.appName(getString(R.string.crash_watch_channel)))
                 .setOngoing(true)
                 .setShowWhen(false)
                 .build();

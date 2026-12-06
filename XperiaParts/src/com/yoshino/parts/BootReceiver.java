@@ -16,7 +16,9 @@ package com.yoshino.parts;
 
 import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.ComponentName;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.os.SystemProperties;
 import android.provider.Settings;
 
@@ -44,6 +46,13 @@ public class BootReceiver extends BroadcastReceiver {
         }
 
         QSUltraDim.init(context);
+
+        // Off until now: on the first boot after a wipe, SIM broadcasts arrive before our data
+        // directory exists, the process dies twice and Android drops every broadcast to us
+        // (BOOT_COMPLETED included) until the next boot.
+        context.getPackageManager().setComponentEnabledSetting(
+                new ComponentName(context, ModemEventReceiver.class),
+                PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP);
 
         Modem.notifyStatus(context);
 

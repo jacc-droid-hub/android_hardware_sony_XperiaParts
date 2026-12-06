@@ -64,6 +64,9 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
     @Override
     public void onResume() {
         super.onResume();
+        // Repost what a missed boot (e.g. the first one after a wipe) may have skipped
+        CrashWatchService.update(getContext());
+        Modem.notifyStatus(getContext());
         if (Modem.type(getContext()) == Modem.Type.NONE)
             return;
         updateModemSummaries();
@@ -228,47 +231,78 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
     }
 
     /**
-     * Charge profile: stock (Sony's charge_service lowers the profile as the battery ages), the
-     * highest or lowest stock profile forced, or Sony's LRC charge limit at 80/75 %. Applied by
-     * init.xperiaparts.rc from persist.sys.xperiaparts.charge.
+     * Charge profile: stock (Sony's charge_service lowers the profile as the battery ages) or the
+     * highest or lowest stock profile forced; greyed out with one profile (XA2). Charge limit:
+     * Sony's LRC stops charging at 80/75 % (plus 70 % on single-profile devices, about what the
+     * lowest profile plus 80 % gives elsewhere). Applied by init.xperiaparts.rc.
      */
     private void setUpChargeProfile() {
-        final ListPreference pref = findPreference(CHARGE_PROFILE);
         final boolean aging = Features.hasAgingProfiles();
         final boolean limit = Features.hasChargeLimit();
-        if (!aging && !limit) {
+        final int maxMv = SystemProperties.getInt(AGING_MAX_MV_PROP, 0);
+        final int minMv = SystemProperties.getInt(AGING_MIN_MV_PROP, 0);
+        if (!aging && !limit && maxMv == 0) {
             findPreference("battery").setVisible(false);
             return;
         }
-        final int maxMv = SystemProperties.getInt(AGING_MAX_MV_PROP, 0);
-        final int minMv = SystemProperties.getInt(AGING_MIN_MV_PROP, 0);
+
+        // The limit used to be a profile value
+        final String old = SystemProperties.get(CHARGE_PROFILE_PROP, "stock");
+        if (old.equals("80") || old.equals("75")) {
+            SystemProperties.set(CHARGE_LIMIT_PROP, old);
+            SystemProperties.set(CHARGE_PROFILE_PROP, "stock");
+        }
+
+        final ListPreference profile = findPreference(CHARGE_PROFILE);
+        if (!aging) {
+            profile.setEnabled(false);
+            profile.setSummary(maxMv > 0 ? getString(R.string.charge_profile_single_summary, maxMv)
+                    : null);
+            profile.setVisible(maxMv > 0);
+        } else {
+            final String[] values = { "stock", "max", "min" };
+            profile.setEntries(new CharSequence[] {
+                    getString(R.string.charge_profile_stock, maxMv, minMv),
+                    getString(R.string.charge_profile_max, maxMv),
+                    getString(R.string.charge_profile_min, minMv) });
+            profile.setEntryValues(values);
+            String current = SystemProperties.get(CHARGE_PROFILE_PROP, "stock");
+            if (!java.util.Arrays.asList(values).contains(current))
+                current = "stock";
+            profile.setValue(current);
+            profile.setSummary(chargeProfileSummary(current, maxMv, minMv));
+            profile.setOnPreferenceChangeListener((preference, newValue) -> {
+                final String value = (String) newValue;
+                SystemProperties.set(CHARGE_PROFILE_PROP, value);
+                preference.setSummary(chargeProfileSummary(value, maxMv, minMv));
+                return true;
+            });
+        }
+
+        final ListPreference limitPref = findPreference(CHARGE_LIMIT);
+        if (!limit) {
+            limitPref.setVisible(false);
+            return;
+        }
         final List<CharSequence> entries = new ArrayList<>();
         final List<CharSequence> values = new ArrayList<>();
-        entries.add(getString(R.string.charge_profile_stock));
-        values.add("stock");
-        if (aging) {
-            entries.add(getString(R.string.charge_profile_max, maxMv));
-            values.add("max");
-            entries.add(getString(R.string.charge_profile_min, minMv));
-            values.add("min");
+        entries.add(getString(R.string.charge_limit_off));
+        values.add("off");
+        for (int pct : aging ? new int[] { 80, 75 } : new int[] { 80, 75, 70 }) {
+            entries.add(getString(R.string.charge_limit_entry, pct, pct - 5));
+            values.add(String.valueOf(pct));
         }
-        if (limit) {
-            entries.add(getString(R.string.charge_profile_limit, 80));
-            values.add("80");
-            entries.add(getString(R.string.charge_profile_limit, 75));
-            values.add("75");
-        }
-        pref.setEntries(entries.toArray(new CharSequence[0]));
-        pref.setEntryValues(values.toArray(new CharSequence[0]));
-        String current = SystemProperties.get(CHARGE_PROFILE_PROP, "stock");
+        limitPref.setEntries(entries.toArray(new CharSequence[0]));
+        limitPref.setEntryValues(values.toArray(new CharSequence[0]));
+        String current = SystemProperties.get(CHARGE_LIMIT_PROP, "off");
         if (!values.contains(current))
-            current = "stock";
-        pref.setValue(current);
-        pref.setSummary(chargeProfileSummary(current, maxMv, minMv));
-        pref.setOnPreferenceChangeListener((preference, newValue) -> {
+            current = "off";
+        limitPref.setValue(current);
+        limitPref.setSummary(chargeLimitSummary(current));
+        limitPref.setOnPreferenceChangeListener((preference, newValue) -> {
             final String value = (String) newValue;
-            SystemProperties.set(CHARGE_PROFILE_PROP, value);
-            preference.setSummary(chargeProfileSummary(value, maxMv, minMv));
+            SystemProperties.set(CHARGE_LIMIT_PROP, value);
+            preference.setSummary(chargeLimitSummary(value));
             return true;
         });
     }
@@ -279,15 +313,16 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
                 return getString(R.string.charge_profile_max_summary, maxMv);
             case "min":
                 return getString(R.string.charge_profile_min_summary, minMv);
-            case "80":
-                return getString(R.string.charge_profile_limit_summary, 80, 75);
-            case "75":
-                return getString(R.string.charge_profile_limit_summary, 75, 70);
             default:
-                // Without aging profiles (XA2) stock simply charges to full
-                return getString(Features.hasAgingProfiles() ? R.string.charge_profile_stock_summary
-                        : R.string.charge_profile_stock_full_summary);
+                return getString(R.string.charge_profile_stock_summary, maxMv, minMv);
         }
+    }
+
+    private String chargeLimitSummary(String value) {
+        if ("off".equals(value))
+            return getString(R.string.charge_limit_off_summary);
+        final int pct = Integer.parseInt(value);
+        return getString(R.string.charge_limit_summary, pct, pct - 5);
     }
 
     private void setUpRenderResolution() {

@@ -16,35 +16,21 @@ on property:sys.boot_completed=1 && property:sys.xperiaparts.ultradim=*
 #  stock  Sony's charge_service picks the FG profile as the battery ages (batt_aging_level)
 #  max    profile 0 (the highest stock voltage), charge_service stopped so it stays
 #  min    the device's lowest stock profile (ro.vendor.xperiaparts.aging.min), same
-#  80/75  stock profile, and Sony's LRC stops charging at 80/75 % (resumes 5 % lower)
+# Charge limit (Battery > Charge limit), persist.sys.xperiaparts.charge_limit:
+#  off / 80 / 75 / 70: Sony's LRC stops charging at that percentage, resumes 5 % lower
 # Devices declare ro.vendor.xperiaparts.aging.{node,min} (if they have aging profiles) and
 # ro.vendor.xperiaparts.lrc.dir (the power_supply dir with lrc_*). Applied again after boot,
 # since the device's own rc starts charge_service and resets LRC during boot.
 on property:persist.sys.xperiaparts.charge=stock
-    write ${ro.vendor.xperiaparts.lrc.dir}/lrc_enable 0
     start charge_service
 
 on property:persist.sys.xperiaparts.charge=max
-    write ${ro.vendor.xperiaparts.lrc.dir}/lrc_enable 0
     stop charge_service
     write ${ro.vendor.xperiaparts.aging.node} 0
 
 on property:persist.sys.xperiaparts.charge=min
-    write ${ro.vendor.xperiaparts.lrc.dir}/lrc_enable 0
     stop charge_service
     write ${ro.vendor.xperiaparts.aging.node} ${ro.vendor.xperiaparts.aging.min}
-
-on property:persist.sys.xperiaparts.charge=80
-    start charge_service
-    write ${ro.vendor.xperiaparts.lrc.dir}/lrc_socmax 80
-    write ${ro.vendor.xperiaparts.lrc.dir}/lrc_socmin 75
-    write ${ro.vendor.xperiaparts.lrc.dir}/lrc_enable 1
-
-on property:persist.sys.xperiaparts.charge=75
-    start charge_service
-    write ${ro.vendor.xperiaparts.lrc.dir}/lrc_socmax 75
-    write ${ro.vendor.xperiaparts.lrc.dir}/lrc_socmin 70
-    write ${ro.vendor.xperiaparts.lrc.dir}/lrc_enable 1
 
 on property:sys.boot_completed=1 && property:persist.sys.xperiaparts.charge=max
     stop charge_service
@@ -54,12 +40,35 @@ on property:sys.boot_completed=1 && property:persist.sys.xperiaparts.charge=min
     stop charge_service
     write ${ro.vendor.xperiaparts.aging.node} ${ro.vendor.xperiaparts.aging.min}
 
-on property:sys.boot_completed=1 && property:persist.sys.xperiaparts.charge=80
+on property:persist.sys.xperiaparts.charge_limit=off
+    write ${ro.vendor.xperiaparts.lrc.dir}/lrc_enable 0
+
+on property:persist.sys.xperiaparts.charge_limit=80
     write ${ro.vendor.xperiaparts.lrc.dir}/lrc_socmax 80
     write ${ro.vendor.xperiaparts.lrc.dir}/lrc_socmin 75
     write ${ro.vendor.xperiaparts.lrc.dir}/lrc_enable 1
 
-on property:sys.boot_completed=1 && property:persist.sys.xperiaparts.charge=75
+on property:sys.boot_completed=1 && property:persist.sys.xperiaparts.charge_limit=80
+    write ${ro.vendor.xperiaparts.lrc.dir}/lrc_socmax 80
+    write ${ro.vendor.xperiaparts.lrc.dir}/lrc_socmin 75
+    write ${ro.vendor.xperiaparts.lrc.dir}/lrc_enable 1
+
+on property:persist.sys.xperiaparts.charge_limit=75
     write ${ro.vendor.xperiaparts.lrc.dir}/lrc_socmax 75
     write ${ro.vendor.xperiaparts.lrc.dir}/lrc_socmin 70
+    write ${ro.vendor.xperiaparts.lrc.dir}/lrc_enable 1
+
+on property:sys.boot_completed=1 && property:persist.sys.xperiaparts.charge_limit=75
+    write ${ro.vendor.xperiaparts.lrc.dir}/lrc_socmax 75
+    write ${ro.vendor.xperiaparts.lrc.dir}/lrc_socmin 70
+    write ${ro.vendor.xperiaparts.lrc.dir}/lrc_enable 1
+
+on property:persist.sys.xperiaparts.charge_limit=70
+    write ${ro.vendor.xperiaparts.lrc.dir}/lrc_socmax 70
+    write ${ro.vendor.xperiaparts.lrc.dir}/lrc_socmin 65
+    write ${ro.vendor.xperiaparts.lrc.dir}/lrc_enable 1
+
+on property:sys.boot_completed=1 && property:persist.sys.xperiaparts.charge_limit=70
+    write ${ro.vendor.xperiaparts.lrc.dir}/lrc_socmax 70
+    write ${ro.vendor.xperiaparts.lrc.dir}/lrc_socmin 65
     write ${ro.vendor.xperiaparts.lrc.dir}/lrc_enable 1

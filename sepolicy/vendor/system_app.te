@@ -7,3 +7,7 @@ get_prop(system_app, system_boot_reason_prop)
 # Automatic bug reports say what crashed: the title/description Shell shows on the finished
 # report's notification (what ActivityManager's requestBugReportWithDescription sets)
 set_prop(system_app, dumpstate_options_prop)
+
+# "Save to Downloads" reads the finished report through the fd Shell's FileProvider hands over
+# (priv_app, platform_app and untrusted apps may already)
+allow system_app shell_data_file:file { getattr read };

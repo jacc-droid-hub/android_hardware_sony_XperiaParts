@@ -26,6 +26,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <!-- Reboot to apply a forced modem config -->
     <uses-permission android:name="android.permission.REBOOT" />
+    <!-- Notification headers say "Modem config" / "Bug reporting" instead of the app name -->
+    <uses-permission android:name="android.permission.SUBSTITUTE_NOTIFICATION_APP_NAME" />
     <!-- Qualcomm's RIL hook, for the modem status on devices that use it (signature|system) -->
     <uses-permission android:name="com.qualcomm.permission.USE_QCRIL_MSG_TUNNEL" />
 
@@ -81,7 +83,8 @@
             </intent-filter>
         </activity>
 
-        <receiver android:name=".ModemEventReceiver">
+        <!-- Enabled by BootReceiver once boot completes -->
+        <receiver android:name=".ModemEventReceiver" android:enabled="false">
             <intent-filter>
                 <action android:name="android.telephony.action.CARRIER_CONFIG_CHANGED" />
                 <action android:name="android.intent.action.AIRPLANE_MODE" />

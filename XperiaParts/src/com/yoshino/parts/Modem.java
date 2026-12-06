@@ -116,7 +116,7 @@ public final class Modem {
             case CS:
                 final String active = CsModem.active(context);
                 final String unavailable = SimStatus.unavailable(context, 0);
-                final String sim = unavailable != null ? unavailable : CsModem.simConfig();
+                final String sim = unavailable != null ? unavailable : csSim(context);
                 done.accept(context.getString(R.string.modem_status_summary,
                         active.isEmpty() ? context.getString(R.string.modem_status_none) : active,
                         sim.isEmpty() ? context.getString(R.string.modem_status_none) : sim,
@@ -125,6 +125,26 @@ public final class Modem {
             default:
                 done.accept("");
         }
+    }
+
+    /** The SIM's MCC-MNC ("310-260"), "" if unknown. */
+    static String mccMnc(Context context, int slot) {
+        final SubscriptionInfo info = context.getSystemService(SubscriptionManager.class)
+                .getActiveSubscriptionInfoForSimSlotIndex(slot);
+        return info != null && info.getMccString() != null && info.getMncString() != null
+                ? info.getMccString() + "-" + info.getMncString() : "";
+    }
+
+    /**
+     * CS devices: the config id CustomizationSelector matched plus the MCC-MNC
+     * ("S264.6 (310-240)"), or just the MCC-MNC for a SIM it has no config for.
+     */
+    private static String csSim(Context context) {
+        final String id = CsModem.simConfig();
+        final String mccMnc = mccMnc(context, 0);
+        if (id.isEmpty())
+            return mccMnc;
+        return mccMnc.isEmpty() ? id : id + " (" + mccMnc + ")";
     }
 
     public static String configSummary(Context context) {
@@ -163,6 +183,13 @@ public final class Modem {
      * The modem config notification: one per slot titled "Slot N", "Applied: <config>" and the
      * SIM line. Posted at boot and on SIM, airplane mode and switcher changes while turned on.
      */
+    /** Extras that make the notification header show name instead of "XperiaParts". */
+    static android.os.Bundle appName(String name) {
+        final android.os.Bundle extras = new android.os.Bundle();
+        extras.putString("android.substName", name); // Notification.EXTRA_SUBSTITUTE_APP_NAME
+        return extras;
+    }
+
     public static void notifyStatus(Context context) {
         if (!canSelect(context))
             return;
@@ -186,17 +213,15 @@ public final class Modem {
         final PendingIntent open = PendingIntent.getActivity(context, 0,
                 new Intent(context, DeviceSettingsActivity.class),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        final SubscriptionManager sm = context.getSystemService(SubscriptionManager.class);
         for (int slot = 0; slot < slots; slot++) {
             final String active = active(context, slot);
             final String applied = context.getString(R.string.modem_notification_applied,
                     active.isEmpty() ? context.getString(R.string.modem_status_none) : active);
             String sim = SimStatus.unavailable(context, slot);
             if (sim == null) {
-                final SubscriptionInfo info = sm.getActiveSubscriptionInfoForSimSlotIndex(slot);
-                sim = info != null && info.getMccString() != null && info.getMncString() != null
-                        ? info.getMccString() + "-" + info.getMncString()
-                        : context.getString(R.string.modem_status_sim_present);
+                sim = cs ? csSim(context) : mccMnc(context, slot);
+                if (sim.isEmpty())
+                    sim = context.getString(R.string.modem_status_sim_present);
             }
             nm.notify(NOTIFICATION_ID + slot, new Notification.Builder(context, CHANNEL_ID)
                     .setSmallIcon(R.drawable.ic_sim_card_filled)
@@ -205,6 +230,7 @@ public final class Modem {
                     .setStyle(new Notification.BigTextStyle().bigText(applied + "\n"
                             + context.getString(R.string.modem_notification_sim, sim)))
                     .setContentIntent(open)
+                    .addExtras(appName(context.getString(R.string.modem_channel)))
                     .setShowWhen(false)
                     .build());
         }

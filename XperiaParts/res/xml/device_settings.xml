@@ -72,6 +72,12 @@
             android:title="@string/charge_profile"
             android:dialogTitle="@string/charge_profile" />
 
+        <ListPreference
+            android:icon="@drawable/ic_outline_battery_charging_24"
+            android:key="charge_limit"
+            android:title="@string/charge_limit"
+            android:dialogTitle="@string/charge_limit" />
+
     </PreferenceCategory>
 
     <PreferenceCategory
