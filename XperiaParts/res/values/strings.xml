@@ -90,6 +90,13 @@
     <!-- Display -->
     <string name="display">Display</string>
     <string name="render_resolution">Render resolution</string>
+    <string name="usb">USB</string>
+    <string name="usb_mass_storage">USB mass storage (SD card)</string>
+    <string name="usb_mass_storage_summary">Share the SD card with a computer as a USB drive. The phone can\'t use the card while it\'s shared</string>
+    <string name="usb_mass_storage_no_card">No SD card</string>
+    <string name="usb_mass_storage_active">SD card shared over USB</string>
+    <string name="usb_mass_storage_active_text">Eject it on the computer before stopping or unplugging</string>
+    <string name="usb_mass_storage_stop">Stop</string>
     <string name="display_density">Display density</string>
     <string name="display_density_compact">Compact (%1$d dpi)</string>
     <string name="display_density_stock">Stock (%1$d dpi)</string>

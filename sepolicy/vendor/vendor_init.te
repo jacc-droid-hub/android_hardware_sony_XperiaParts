@@ -4,3 +4,10 @@ set_prop(vendor_init, vendor_xperiaparts_config_prop)
 
 # init.xperiaparts.rc expands these when writing the nodes
 get_prop(vendor_init, system_prop)
+
+# USB mass storage: the gadget opens the SD card's vold block device when init.xperiaparts.rc
+# writes it to the mass storage LUN
+allow vendor_init vold_device:blk_file { open read write getattr ioctl };
+# ...and the kernel's file-storage thread then reads and writes through the file init opened
+allow kernel vendor_init:fd use;
+allow kernel vold_device:blk_file { read write };

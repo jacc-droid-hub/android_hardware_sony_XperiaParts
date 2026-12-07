@@ -118,6 +118,7 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
         setUpModem();
         setUpRenderResolution();
         setUpDisplayDensity();
+        setUpUsbMassStorage();
         setUpChargeProfile();
 
         findPreference(BUGREPORT_CAPTURE).setOnPreferenceClickListener(preference -> {
@@ -418,6 +419,28 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
         pattern.setEnabled(!atStock);
         pattern.setSummary(atStock ? getString(R.string.pattern_stock_size_summary_stock)
                 : getString(R.string.pattern_stock_size_summary, stock));
+    }
+
+    /** USB mass storage for the SD card (UsbMassStorage does the work). */
+    private void setUpUsbMassStorage() {
+        final SwitchPreference pref = findPreference("usb_mass_storage");
+        pref.setChecked(UsbMassStorage.isActive());
+        pref.setOnPreferenceChangeListener((preference, newValue) -> {
+            final Context context = getContext();
+            if ((Boolean) newValue) {
+                if (UsbMassStorage.findSdVolume(context) == null) {
+                    Toast.makeText(context, R.string.usb_mass_storage_no_card,
+                            Toast.LENGTH_LONG).show();
+                    return false;
+                }
+                context.startForegroundService(new Intent(context, UsbMassStorage.class)
+                        .setAction(UsbMassStorage.ACTION_START));
+            } else {
+                context.startService(new Intent(context, UsbMassStorage.class)
+                        .setAction(UsbMassStorage.ACTION_STOP));
+            }
+            return true;
+        });
     }
 
     private void setUpRenderResolution() {

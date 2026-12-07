@@ -105,6 +105,18 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        android:key="usb"
+        android:title="@string/usb">
+
+        <SwitchPreference
+            android:icon="@drawable/ic_outline_highlight_24"
+            android:key="usb_mass_storage"
+            android:title="@string/usb_mass_storage"
+            android:summary="@string/usb_mass_storage_summary" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:key="debugging"
         android:title="@string/debugging">
 

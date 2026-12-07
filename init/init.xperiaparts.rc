@@ -72,3 +72,53 @@ on property:sys.boot_completed=1 && property:persist.sys.xperiaparts.charge_limi
     write ${ro.vendor.xperiaparts.lrc.dir}/lrc_socmax 70
     write ${ro.vendor.xperiaparts.lrc.dir}/lrc_socmin 65
     write ${ro.vendor.xperiaparts.lrc.dir}/lrc_enable 1
+
+# USB mass storage (XperiaParts, SD card): XperiaParts unmounts the card and sets
+# sys.xperiaparts.ums.file (its vold block device) and sys.xperiaparts.ums.prev (the USB config to
+# go back to), then sys.xperiaparts.ums=1 (or 2 to keep adb). The gadget is rebuilt here so it
+# works whether or not the vendor rc has a mass_storage config. 0 restores the previous config.
+on property:sys.xperiaparts.ums=1
+    write /config/usb_gadget/g1/UDC "none"
+    mkdir /config/usb_gadget/g1/functions/mass_storage.0
+    write /config/usb_gadget/g1/functions/mass_storage.0/lun.0/removable 1
+    write /config/usb_gadget/g1/functions/mass_storage.0/lun.0/ro 0
+    write /config/usb_gadget/g1/functions/mass_storage.0/lun.0/cdrom 0
+    write /config/usb_gadget/g1/functions/mass_storage.0/lun.0/inquiry_string "Sony    Xperia SD card  0100"
+    write /config/usb_gadget/g1/functions/mass_storage.0/lun.0/file ${sys.xperiaparts.ums.file}
+    write /config/usb_gadget/g1/configs/b.1/strings/0x409/configuration "msc"
+    rm /config/usb_gadget/g1/configs/b.1/f1
+    rm /config/usb_gadget/g1/configs/b.1/f2
+    rm /config/usb_gadget/g1/configs/b.1/f3
+    rm /config/usb_gadget/g1/configs/b.1/f4
+    rm /config/usb_gadget/g1/configs/b.1/f5
+    symlink /config/usb_gadget/g1/functions/mass_storage.0 /config/usb_gadget/g1/configs/b.1/f1
+    write /config/usb_gadget/g1/UDC ${sys.usb.controller}
+    setprop sys.usb.state mass_storage
+
+on property:sys.xperiaparts.ums=2
+    write /config/usb_gadget/g1/UDC "none"
+    mkdir /config/usb_gadget/g1/functions/mass_storage.0
+    write /config/usb_gadget/g1/functions/mass_storage.0/lun.0/removable 1
+    write /config/usb_gadget/g1/functions/mass_storage.0/lun.0/ro 0
+    write /config/usb_gadget/g1/functions/mass_storage.0/lun.0/cdrom 0
+    write /config/usb_gadget/g1/functions/mass_storage.0/lun.0/inquiry_string "Sony    Xperia SD card  0100"
+    write /config/usb_gadget/g1/functions/mass_storage.0/lun.0/file ${sys.xperiaparts.ums.file}
+    write /config/usb_gadget/g1/configs/b.1/strings/0x409/configuration "msc_adb"
+    rm /config/usb_gadget/g1/configs/b.1/f1
+    rm /config/usb_gadget/g1/configs/b.1/f2
+    rm /config/usb_gadget/g1/configs/b.1/f3
+    rm /config/usb_gadget/g1/configs/b.1/f4
+    rm /config/usb_gadget/g1/configs/b.1/f5
+    symlink /config/usb_gadget/g1/functions/mass_storage.0 /config/usb_gadget/g1/configs/b.1/f1
+    symlink /config/usb_gadget/g1/functions/ffs.adb /config/usb_gadget/g1/configs/b.1/f2
+    write /config/usb_gadget/g1/UDC ${sys.usb.controller}
+    setprop sys.usb.state mass_storage,adb
+
+on property:sys.xperiaparts.ums=0
+    write /config/usb_gadget/g1/UDC "none"
+    write /config/usb_gadget/g1/functions/mass_storage.0/lun.0/file ""
+    rm /config/usb_gadget/g1/configs/b.1/f1
+    rm /config/usb_gadget/g1/configs/b.1/f2
+    # Re-run the vendor rc for the config the USB stack had set
+    setprop sys.usb.config none
+    setprop sys.usb.config ${sys.xperiaparts.ums.prev}
