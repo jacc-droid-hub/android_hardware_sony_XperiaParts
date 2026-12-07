@@ -93,6 +93,7 @@
     <string name="display_density">Display density</string>
     <string name="display_density_compact">Compact (%1$d dpi)</string>
     <string name="display_density_stock">Stock (%1$d dpi)</string>
+    <string name="display_density_panel">Panel (%1$d dpi)</string>
     <string name="pattern_stock_size">Stock-size unlock pattern</string>
     <string name="pattern_stock_size_summary">Spaces the lock screen pattern\'s dots as they are at stock density (%1$d dpi)</string>
     <string name="pattern_stock_size_summary_stock">The pattern is already stock size at stock density</string>

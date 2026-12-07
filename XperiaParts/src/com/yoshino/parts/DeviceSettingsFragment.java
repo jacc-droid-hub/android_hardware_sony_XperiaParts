@@ -354,10 +354,21 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
             pattern.setVisible(false);
             return;
         }
-        pref.setEntries(new CharSequence[] {
-                getString(R.string.display_density_compact, compact),
-                getString(R.string.display_density_stock, stock) });
-        pref.setEntryValues(new CharSequence[] { String.valueOf(compact), String.valueOf(stock) });
+        // Optional: the panel's real density, when stock differs from it (XA2: 480 vs ~424 ppi)
+        final int panel = SystemProperties.getInt("ro.vendor.xperiaparts.panel_density", 0);
+        final boolean hasPanel = panel > 0 && panel != stock && panel != compact;
+        final List<CharSequence> entries = new ArrayList<>();
+        final List<CharSequence> values = new ArrayList<>();
+        entries.add(getString(R.string.display_density_compact, compact));
+        values.add(String.valueOf(compact));
+        if (hasPanel) {
+            entries.add(getString(R.string.display_density_panel, panel));
+            values.add(String.valueOf(panel));
+        }
+        entries.add(getString(R.string.display_density_stock, stock));
+        values.add(String.valueOf(stock));
+        pref.setEntries(entries.toArray(new CharSequence[0]));
+        pref.setEntryValues(values.toArray(new CharSequence[0]));
         int current = compact;
         try {
             current = WindowManagerGlobal.getWindowManagerService()
@@ -365,8 +376,8 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
         } catch (RemoteException e) {
             // keep compact
         }
-        pref.setValue(String.valueOf(current == stock ? stock : compact));
-        updatePatternPref(pattern, current == stock, stock);
+        pref.setValue(String.valueOf(values.contains(String.valueOf(current)) ? current : compact));
+        updatePatternPref(pattern, current >= stock, stock);
         pref.setOnPreferenceChangeListener((preference, newValue) -> {
             final int density = Integer.parseInt((String) newValue);
             try {
@@ -380,7 +391,7 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
             } catch (RemoteException e) {
                 return false;
             }
-            updatePatternPref(pattern, density == stock, stock);
+            updatePatternPref(pattern, density >= stock, stock);
             return true;
         });
 
