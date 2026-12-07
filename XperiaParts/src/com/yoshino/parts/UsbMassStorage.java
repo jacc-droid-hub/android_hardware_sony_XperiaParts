@@ -28,6 +28,7 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.SystemProperties;
+import android.os.storage.StorageEventListener;
 import android.os.storage.StorageManager;
 import android.os.storage.VolumeInfo;
 import android.provider.Settings;
@@ -51,8 +52,8 @@ public class UsbMassStorage extends Service {
     private static final String PROP_FILE = "sys.xperiaparts.ums.file";
     private static final String PROP_PREV = "sys.xperiaparts.ums.prev";
 
-    private static boolean sActive;
     private String mVolumeId;
+    private boolean mWatching;
     private final Handler mHandler = new Handler(Looper.getMainLooper());
 
     private final BroadcastReceiver mUsbReceiver = new BroadcastReceiver() {
@@ -63,8 +64,52 @@ public class UsbMassStorage extends Service {
         }
     };
 
+    /** Sharing, by the gadget's real state (survives our process being restarted). */
     static boolean isActive() {
-        return sActive;
+        final String mode = SystemProperties.get(PROP_MODE, "0");
+        return "1".equals(mode) || "2".equals(mode);
+    }
+
+    // Android's storage service remounts unmounted volumes when it resets (unlock, restarts):
+    // while the card is shared, unmount it again at once so only the computer has it
+    private final StorageEventListener mVolumeListener = new StorageEventListener() {
+        @Override
+        public void onVolumeStateChanged(VolumeInfo vol, int oldState, int newState) {
+            if (isActive() && newState == VolumeInfo.STATE_MOUNTED && vol.getDisk() != null
+                    && vol.getDisk().isSd()) {
+                Log.w(TAG, vol.getId() + " got mounted while shared, unmounting it again");
+                final StorageManager sm = getSystemService(StorageManager.class);
+                new Thread(() -> sm.unmount(vol.getId()), TAG).start();
+            }
+        }
+    };
+
+    private void watch() {
+        if (mWatching) return;
+        mWatching = true;
+        registerReceiver(mUsbReceiver, new IntentFilter(UsbManager.ACTION_USB_STATE));
+        getSystemService(StorageManager.class).registerListener(mVolumeListener);
+    }
+
+    private void unwatch() {
+        if (!mWatching) return;
+        mWatching = false;
+        try {
+            unregisterReceiver(mUsbReceiver);
+        } catch (IllegalArgumentException e) {
+            // not registered
+        }
+        getSystemService(StorageManager.class).unregisterListener(mVolumeListener);
+    }
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        // Restarted while sharing (our process died): keep the notification and the watchers
+        if (isActive()) {
+            startForeground(NOTIFICATION_ID, buildNotification());
+            watch();
+        }
     }
 
     /** The SD card's public volume (mounted or not), or null if there's no card. */
@@ -82,10 +127,12 @@ public class UsbMassStorage extends Service {
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent != null && ACTION_STOP.equals(intent.getAction())) {
             stop();
-        } else if (!sActive) {
+        } else if (intent != null && ACTION_START.equals(intent.getAction()) && !isActive()) {
             start();
+        } else if (!isActive()) {
+            stopSelf();
         }
-        return START_NOT_STICKY;
+        return START_STICKY;
     }
 
     private void start() {
@@ -98,9 +145,8 @@ public class UsbMassStorage extends Service {
             stopSelf();
             return;
         }
-        sActive = true;
         mVolumeId = vol.getId();
-        registerReceiver(mUsbReceiver, new IntentFilter(UsbManager.ACTION_USB_STATE));
+        watch();
         final StorageManager sm = getSystemService(StorageManager.class);
         new Thread(() -> {
             try {
@@ -121,20 +167,14 @@ public class UsbMassStorage extends Service {
     }
 
     private void stop() {
-        if (!sActive) {
-            stopSelf();
-            return;
-        }
-        sActive = false;
-        try {
-            unregisterReceiver(mUsbReceiver);
-        } catch (IllegalArgumentException e) {
-            // not registered
-        }
-        final String volumeId = mVolumeId;
+        // Always detach, whatever this process remembers
+        unwatch();
         final StorageManager sm = getSystemService(StorageManager.class);
         new Thread(() -> {
             SystemProperties.set(PROP_MODE, "0");
+            final VolumeInfo vol = findSdVolume(this);
+            final String volumeId = vol != null && vol.getState() != VolumeInfo.STATE_MOUNTED
+                    ? vol.getId() : null;
             // Give init a moment to detach the card from the gadget before vold mounts it
             try {
                 Thread.sleep(1500);
@@ -178,8 +218,7 @@ public class UsbMassStorage extends Service {
 
     @Override
     public void onDestroy() {
-        if (sActive)
-            stop();
+        unwatch();
         super.onDestroy();
     }
 
