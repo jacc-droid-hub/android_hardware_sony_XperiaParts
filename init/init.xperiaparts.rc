@@ -116,7 +116,8 @@ on property:sys.xperiaparts.ums=2
 
 on property:sys.xperiaparts.ums=0
     write /config/usb_gadget/g1/UDC "none"
-    write /config/usb_gadget/g1/functions/mass_storage.0/lun.0/file ""
+    # A newline releases the card ("" writes nothing, so it stayed open in the gadget)
+    write /config/usb_gadget/g1/functions/mass_storage.0/lun.0/file "\n"
     rm /config/usb_gadget/g1/configs/b.1/f1
     rm /config/usb_gadget/g1/configs/b.1/f2
     # Re-run the vendor rc for the config the USB stack had set
