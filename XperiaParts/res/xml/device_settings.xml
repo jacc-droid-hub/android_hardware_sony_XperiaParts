@@ -90,6 +90,18 @@
             android:title="@string/render_resolution"
             android:dialogTitle="@string/render_resolution" />
 
+        <ListPreference
+            android:icon="@drawable/ic_outline_highlight_24"
+            android:key="display_density"
+            android:title="@string/display_density"
+            android:dialogTitle="@string/display_density"
+            android:summary="%s" />
+
+        <SwitchPreference
+            android:icon="@drawable/ic_outline_highlight_24"
+            android:key="pattern_stock_size"
+            android:title="@string/pattern_stock_size" />
+
     </PreferenceCategory>
 
     <PreferenceCategory

@@ -1,0 +1,4 @@
+# SystemUI
+
+# The stock-size unlock pattern reads ro.vendor.xperiaparts.stock_density
+get_prop(platform_app, vendor_xperiaparts_config_prop)

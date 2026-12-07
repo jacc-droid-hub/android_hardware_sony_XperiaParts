@@ -90,6 +90,12 @@
     <!-- Display -->
     <string name="display">Display</string>
     <string name="render_resolution">Render resolution</string>
+    <string name="display_density">Display density</string>
+    <string name="display_density_compact">Compact (%1$d dpi)</string>
+    <string name="display_density_stock">Stock (%1$d dpi)</string>
+    <string name="pattern_stock_size">Stock-size unlock pattern</string>
+    <string name="pattern_stock_size_summary">Spaces the lock screen pattern\'s dots as they are at stock density (%1$d dpi)</string>
+    <string name="pattern_stock_size_summary_stock">The pattern is already stock size at stock density</string>
     <string name="render_resolution_entry">%1$d × %2$d</string>
     <string name="render_resolution_entry_native">%1$d × %2$d (native)</string>
     <string name="render_resolution_summary">%1$s. Lower resolutions ease the GPU\'s load and are scaled up to the screen; text and icons keep their size</string>

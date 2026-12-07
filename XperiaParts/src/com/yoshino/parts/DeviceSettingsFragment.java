@@ -29,6 +29,11 @@ import android.os.Handler;
 import android.os.PowerManager;
 import android.os.SystemProperties;
 import android.provider.Settings;
+import android.os.RemoteException;
+import android.os.UserHandle;
+import android.view.Display;
+import android.view.IWindowManager;
+import android.view.WindowManagerGlobal;
 import android.telephony.CarrierConfigManager;
 import android.widget.Toast;
 import androidx.preference.ListPreference;
@@ -112,6 +117,7 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
 
         setUpModem();
         setUpRenderResolution();
+        setUpDisplayDensity();
         setUpChargeProfile();
 
         findPreference(BUGREPORT_CAPTURE).setOnPreferenceClickListener(preference -> {
@@ -331,6 +337,66 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
             text = getString(R.string.charge_limit_summary, pct, pct - 5);
         }
         return text.replace("%", "%%");
+    }
+
+    /**
+     * Display density: the build's compact density (ro.sf.lcd_density) or the device's stock one
+     * (ro.vendor.xperiaparts.stock_density), applied as the window manager's forced density like
+     * Settings > Display size. Plus the stock-size unlock pattern (read by SystemUI's keyguard).
+     */
+    private void setUpDisplayDensity() {
+        final ListPreference pref = findPreference("display_density");
+        final SwitchPreference pattern = findPreference("pattern_stock_size");
+        final int stock = SystemProperties.getInt("ro.vendor.xperiaparts.stock_density", 0);
+        final int compact = SystemProperties.getInt("ro.sf.lcd_density", 0);
+        if (stock <= 0 || compact <= 0 || stock == compact) {
+            pref.setVisible(false);
+            pattern.setVisible(false);
+            return;
+        }
+        pref.setEntries(new CharSequence[] {
+                getString(R.string.display_density_compact, compact),
+                getString(R.string.display_density_stock, stock) });
+        pref.setEntryValues(new CharSequence[] { String.valueOf(compact), String.valueOf(stock) });
+        int current = compact;
+        try {
+            current = WindowManagerGlobal.getWindowManagerService()
+                    .getBaseDisplayDensity(Display.DEFAULT_DISPLAY);
+        } catch (RemoteException e) {
+            // keep compact
+        }
+        pref.setValue(String.valueOf(current == stock ? stock : compact));
+        updatePatternPref(pattern, current == stock, stock);
+        pref.setOnPreferenceChangeListener((preference, newValue) -> {
+            final int density = Integer.parseInt((String) newValue);
+            try {
+                final IWindowManager wm = WindowManagerGlobal.getWindowManagerService();
+                if (density == compact)
+                    wm.clearForcedDisplayDensityForUser(Display.DEFAULT_DISPLAY,
+                            UserHandle.USER_CURRENT);
+                else
+                    wm.setForcedDisplayDensityForUser(Display.DEFAULT_DISPLAY, density,
+                            UserHandle.USER_CURRENT);
+            } catch (RemoteException e) {
+                return false;
+            }
+            updatePatternPref(pattern, density == stock, stock);
+            return true;
+        });
+
+        pattern.setChecked(Settings.Secure.getInt(getContext().getContentResolver(),
+                "xperiaparts_pattern_stock_size", 0) == 1);
+        pattern.setOnPreferenceChangeListener((preference, newValue) -> {
+            Settings.Secure.putInt(getContext().getContentResolver(),
+                    "xperiaparts_pattern_stock_size", (Boolean) newValue ? 1 : 0);
+            return true;
+        });
+    }
+
+    private void updatePatternPref(SwitchPreference pattern, boolean atStock, int stock) {
+        pattern.setEnabled(!atStock);
+        pattern.setSummary(atStock ? getString(R.string.pattern_stock_size_summary_stock)
+                : getString(R.string.pattern_stock_size_summary, stock));
     }
 
     private void setUpRenderResolution() {
