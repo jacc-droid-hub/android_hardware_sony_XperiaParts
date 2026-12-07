@@ -357,16 +357,26 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
         // Optional: the panel's real density, when stock differs from it (XA2: 480 vs ~424 ppi)
         final int panel = SystemProperties.getInt("ro.vendor.xperiaparts.panel_density", 0);
         final boolean hasPanel = panel > 0 && panel != stock && panel != compact;
-        final List<CharSequence> entries = new ArrayList<>();
-        final List<CharSequence> values = new ArrayList<>();
-        entries.add(getString(R.string.display_density_compact, compact));
-        values.add(String.valueOf(compact));
-        if (hasPanel) {
-            entries.add(getString(R.string.display_density_panel, panel));
-            values.add(String.valueOf(panel));
+        // Optional extra choices (ro.vendor.xperiaparts.extra_densities, e.g. "320,360")
+        final java.util.TreeMap<Integer, CharSequence> choices = new java.util.TreeMap<>();
+        for (String extra : SystemProperties.get("ro.vendor.xperiaparts.extra_densities", "")
+                .split(",")) {
+            try {
+                final int d = Integer.parseInt(extra.trim());
+                if (d > 0)
+                    choices.put(d, getString(R.string.display_density_other, d));
+            } catch (NumberFormatException e) {
+                // skip
+            }
         }
-        entries.add(getString(R.string.display_density_stock, stock));
-        values.add(String.valueOf(stock));
+        if (hasPanel)
+            choices.put(panel, getString(R.string.display_density_panel, panel));
+        choices.put(stock, getString(R.string.display_density_stock, stock));
+        choices.put(compact, getString(R.string.display_density_compact, compact));
+        final List<CharSequence> entries = new ArrayList<>(choices.values());
+        final List<CharSequence> values = new ArrayList<>();
+        for (int d : choices.keySet())
+            values.add(String.valueOf(d));
         pref.setEntries(entries.toArray(new CharSequence[0]));
         pref.setEntryValues(values.toArray(new CharSequence[0]));
         int current = compact;
