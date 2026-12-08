@@ -75,51 +75,72 @@ on property:sys.boot_completed=1 && property:persist.sys.xperiaparts.charge_limi
 
 # USB mass storage (XperiaParts, SD card): XperiaParts unmounts the card and sets
 # sys.xperiaparts.ums.file (its vold block device) and sys.xperiaparts.ums.prev (the USB config to
-# go back to), then sys.xperiaparts.ums=1 (or 2 to keep adb). The gadget is rebuilt here so it
-# works whether or not the vendor rc has a mass_storage config. 0 restores the previous config.
+# go back to), then sys.xperiaparts.ums=1 (or 2 to keep adb). That switches sys.usb.config to "ums"
+# or "ums,adb" through "none", like UsbDeviceManager does, so adbd's sys.usb.ffs.ready trigger for
+# the old config can't rebuild the gadget over it. 0 restores the previous config.
+# The LUN lives in its own function, mass_storage.ums, which is removed on stop: that is what
+# closes the card (init can't write the newline that empties lun.0/file, and there's no
+# forced_eject on these kernels). Each phone has its own Sony product IDs for these configs
+# (E = mass storage, 6 = mass storage + adb, ro.vendor.usb.pid_suffix = the phone's suffix), so
+# Windows doesn't bind its cached MTP driver to the mass storage interface.
 on property:sys.xperiaparts.ums=1
-    write /config/usb_gadget/g1/UDC "none"
-    mkdir /config/usb_gadget/g1/functions/mass_storage.0
-    write /config/usb_gadget/g1/functions/mass_storage.0/lun.0/removable 1
-    write /config/usb_gadget/g1/functions/mass_storage.0/lun.0/ro 0
-    write /config/usb_gadget/g1/functions/mass_storage.0/lun.0/cdrom 0
-    write /config/usb_gadget/g1/functions/mass_storage.0/lun.0/inquiry_string "Sony    Xperia SD card  0100"
-    write /config/usb_gadget/g1/functions/mass_storage.0/lun.0/file ${sys.xperiaparts.ums.file}
-    write /config/usb_gadget/g1/configs/b.1/strings/0x409/configuration "msc"
-    rm /config/usb_gadget/g1/configs/b.1/f1
-    rm /config/usb_gadget/g1/configs/b.1/f2
-    rm /config/usb_gadget/g1/configs/b.1/f3
-    rm /config/usb_gadget/g1/configs/b.1/f4
-    rm /config/usb_gadget/g1/configs/b.1/f5
-    symlink /config/usb_gadget/g1/functions/mass_storage.0 /config/usb_gadget/g1/configs/b.1/f1
-    write /config/usb_gadget/g1/UDC ${sys.usb.controller}
-    setprop sys.usb.state mass_storage
+    setprop sys.usb.config none
+    setprop sys.usb.config ums
 
 on property:sys.xperiaparts.ums=2
-    write /config/usb_gadget/g1/UDC "none"
-    mkdir /config/usb_gadget/g1/functions/mass_storage.0
-    write /config/usb_gadget/g1/functions/mass_storage.0/lun.0/removable 1
-    write /config/usb_gadget/g1/functions/mass_storage.0/lun.0/ro 0
-    write /config/usb_gadget/g1/functions/mass_storage.0/lun.0/cdrom 0
-    write /config/usb_gadget/g1/functions/mass_storage.0/lun.0/inquiry_string "Sony    Xperia SD card  0100"
-    write /config/usb_gadget/g1/functions/mass_storage.0/lun.0/file ${sys.xperiaparts.ums.file}
-    write /config/usb_gadget/g1/configs/b.1/strings/0x409/configuration "msc_adb"
-    rm /config/usb_gadget/g1/configs/b.1/f1
-    rm /config/usb_gadget/g1/configs/b.1/f2
-    rm /config/usb_gadget/g1/configs/b.1/f3
-    rm /config/usb_gadget/g1/configs/b.1/f4
-    rm /config/usb_gadget/g1/configs/b.1/f5
-    symlink /config/usb_gadget/g1/functions/mass_storage.0 /config/usb_gadget/g1/configs/b.1/f1
-    symlink /config/usb_gadget/g1/functions/ffs.adb /config/usb_gadget/g1/configs/b.1/f2
-    write /config/usb_gadget/g1/UDC ${sys.usb.controller}
-    setprop sys.usb.state mass_storage,adb
+    setprop sys.usb.config none
+    setprop sys.usb.config ums,adb
 
 on property:sys.xperiaparts.ums=0
     write /config/usb_gadget/g1/UDC "none"
-    # A newline releases the card ("" writes nothing, so it stayed open in the gadget)
-    write /config/usb_gadget/g1/functions/mass_storage.0/lun.0/file "\n"
     rm /config/usb_gadget/g1/configs/b.1/f1
     rm /config/usb_gadget/g1/configs/b.1/f2
+    rmdir /config/usb_gadget/g1/functions/mass_storage.ums
     # Re-run the vendor rc for the config the USB stack had set
     setprop sys.usb.config none
     setprop sys.usb.config ${sys.xperiaparts.ums.prev}
+
+on property:sys.usb.config=ums && property:sys.usb.configfs=1
+    write /config/usb_gadget/g1/UDC "none"
+    mkdir /config/usb_gadget/g1/functions/mass_storage.ums
+    write /config/usb_gadget/g1/functions/mass_storage.ums/lun.0/removable 1
+    write /config/usb_gadget/g1/functions/mass_storage.ums/lun.0/ro 0
+    write /config/usb_gadget/g1/functions/mass_storage.ums/lun.0/cdrom 0
+    write /config/usb_gadget/g1/functions/mass_storage.ums/lun.0/inquiry_string "Sony    Xperia SD card  0100"
+    write /config/usb_gadget/g1/functions/mass_storage.ums/lun.0/file ${sys.xperiaparts.ums.file}
+    write /config/usb_gadget/g1/configs/b.1/strings/0x409/configuration "ums"
+    rm /config/usb_gadget/g1/configs/b.1/f1
+    rm /config/usb_gadget/g1/configs/b.1/f2
+    rm /config/usb_gadget/g1/configs/b.1/f3
+    rm /config/usb_gadget/g1/configs/b.1/f4
+    rm /config/usb_gadget/g1/configs/b.1/f5
+    write /config/usb_gadget/g1/idVendor 0x0FCE
+    write /config/usb_gadget/g1/idProduct 0xE${ro.vendor.usb.pid_suffix}
+    symlink /config/usb_gadget/g1/functions/mass_storage.ums /config/usb_gadget/g1/configs/b.1/f1
+    write /config/usb_gadget/g1/UDC ${sys.usb.controller}
+    setprop sys.usb.state ${sys.usb.config}
+
+on property:sys.usb.config=ums,adb && property:sys.usb.configfs=1
+    start adbd
+
+# Runs again if adbd restarts (adb root); the UDC write first makes that a clean rebind
+on property:sys.usb.ffs.ready=1 && property:sys.usb.config=ums,adb && property:sys.usb.configfs=1
+    write /config/usb_gadget/g1/UDC "none"
+    mkdir /config/usb_gadget/g1/functions/mass_storage.ums
+    write /config/usb_gadget/g1/functions/mass_storage.ums/lun.0/removable 1
+    write /config/usb_gadget/g1/functions/mass_storage.ums/lun.0/ro 0
+    write /config/usb_gadget/g1/functions/mass_storage.ums/lun.0/cdrom 0
+    write /config/usb_gadget/g1/functions/mass_storage.ums/lun.0/inquiry_string "Sony    Xperia SD card  0100"
+    write /config/usb_gadget/g1/functions/mass_storage.ums/lun.0/file ${sys.xperiaparts.ums.file}
+    write /config/usb_gadget/g1/configs/b.1/strings/0x409/configuration "ums_adb"
+    rm /config/usb_gadget/g1/configs/b.1/f1
+    rm /config/usb_gadget/g1/configs/b.1/f2
+    rm /config/usb_gadget/g1/configs/b.1/f3
+    rm /config/usb_gadget/g1/configs/b.1/f4
+    rm /config/usb_gadget/g1/configs/b.1/f5
+    write /config/usb_gadget/g1/idVendor 0x0FCE
+    write /config/usb_gadget/g1/idProduct 0x6${ro.vendor.usb.pid_suffix}
+    symlink /config/usb_gadget/g1/functions/mass_storage.ums /config/usb_gadget/g1/configs/b.1/f1
+    symlink /config/usb_gadget/g1/functions/ffs.adb /config/usb_gadget/g1/configs/b.1/f2
+    write /config/usb_gadget/g1/UDC ${sys.usb.controller}
+    setprop sys.usb.state ${sys.usb.config}
