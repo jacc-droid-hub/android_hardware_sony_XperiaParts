@@ -1,4 +1,4 @@
-package com.yoshino.parts;
+package com.jaccdroid.xperiaparts;
 
 import android.content.Context;
 import android.graphics.Point;
@@ -12,7 +12,7 @@ import android.view.WindowManagerGlobal;
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.yoshino.parts.Constants.*;
+import static com.jaccdroid.xperiaparts.Constants.*;
 
 /**
  * Render resolution: the system renders at a lower resolution and the display hardware scales it

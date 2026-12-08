@@ -37,12 +37,12 @@ LOCAL_RESOURCE_DIR := \
     $(LOCAL_PATH)/res \
     packages/resources/devicesettings/res
 
-LOCAL_REQUIRED_MODULES := privapp-permissions_com.yoshino.parts.xml
+LOCAL_REQUIRED_MODULES := privapp-permissions_com.jaccdroid.xperiaparts.xml
 
 include $(BUILD_PACKAGE)
 
 include $(CLEAR_VARS)
-LOCAL_MODULE := privapp-permissions_com.yoshino.parts.xml
+LOCAL_MODULE := privapp-permissions_com.jaccdroid.xperiaparts.xml
 LOCAL_MODULE_CLASS := ETC
 LOCAL_MODULE_TAGS := optional
 LOCAL_MODULE_PATH := $(TARGET_OUT_ETC)/permissions

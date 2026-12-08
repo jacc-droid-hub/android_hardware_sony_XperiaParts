@@ -1,4 +1,4 @@
-package com.yoshino.parts;
+package com.jaccdroid.xperiaparts;
 
 import android.content.Context;
 import android.os.SystemProperties;
@@ -6,8 +6,8 @@ import android.provider.Settings;
 import android.service.quicksettings.Tile;
 import android.service.quicksettings.TileService;
 import android.util.Log;
-import com.yoshino.parts.Constants;
-import com.yoshino.parts.BootReceiver;
+import com.jaccdroid.xperiaparts.Constants;
+import com.jaccdroid.xperiaparts.BootReceiver;
 
 public class QSUltraDim extends TileService {
 

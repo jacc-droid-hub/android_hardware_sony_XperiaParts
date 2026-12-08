@@ -13,7 +13,7 @@
  * copies or substantial portions of the Software.
  */
 
-package com.yoshino.parts;
+package com.jaccdroid.xperiaparts;
 
 import android.app.AlertDialog;
 import android.content.BroadcastReceiver;
@@ -44,7 +44,7 @@ import androidx.preference.SwitchPreference;
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.yoshino.parts.Constants.*;
+import static com.jaccdroid.xperiaparts.Constants.*;
 
 public class DeviceSettingsFragment extends PreferenceFragment implements Preference.OnPreferenceChangeListener {
 

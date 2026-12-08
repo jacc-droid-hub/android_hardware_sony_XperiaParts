@@ -12,7 +12,7 @@
  * copies or substantial portions of the Software.
  */
 
-package com.yoshino.parts;
+package com.jaccdroid.xperiaparts;
 
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -22,11 +22,11 @@ import android.content.pm.PackageManager;
 import android.os.SystemProperties;
 import android.provider.Settings;
 
-import static com.yoshino.parts.Constants.GLOVE_MODE;
-import static com.yoshino.parts.Constants.GLOVE_PROP;
-import static com.yoshino.parts.Constants.SMART_STAMINA_MODE;
-import static com.yoshino.parts.Constants.SMART_STAMINA_PROP;
-import com.yoshino.parts.QSUltraDim;
+import static com.jaccdroid.xperiaparts.Constants.GLOVE_MODE;
+import static com.jaccdroid.xperiaparts.Constants.GLOVE_PROP;
+import static com.jaccdroid.xperiaparts.Constants.SMART_STAMINA_MODE;
+import static com.jaccdroid.xperiaparts.Constants.SMART_STAMINA_PROP;
+import com.jaccdroid.xperiaparts.QSUltraDim;
 
 public class BootReceiver extends BroadcastReceiver {
 

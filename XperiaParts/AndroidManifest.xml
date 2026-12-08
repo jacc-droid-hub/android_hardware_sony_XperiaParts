@@ -13,7 +13,7 @@
   -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     coreApp="true"
-    package="com.yoshino.parts"
+    package="com.jaccdroid.xperiaparts"
     android:sharedUserId="android.uid.system"
     android:versionCode="1"
     android:versionName="1.0">
@@ -90,11 +90,11 @@
             <intent-filter>
                 <action android:name="android.telephony.action.CARRIER_CONFIG_CHANGED" />
                 <action android:name="android.intent.action.AIRPLANE_MODE" />
-                <action android:name="com.yoshino.parts.action.MODEM_STATUS_CHANGED" />
+                <action android:name="com.jaccdroid.xperiaparts.action.MODEM_STATUS_CHANGED" />
             </intent-filter>
         </receiver>
 
-        <receiver android:name="com.yoshino.parts.BootReceiver">
+        <receiver android:name="com.jaccdroid.xperiaparts.BootReceiver">
             <intent-filter android:priority="999">
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.QUICKBOOT_POWERON" />
@@ -102,11 +102,11 @@
         </receiver>
 
         <service
-            android:name="com.yoshino.parts.UsbMassStorage"
+            android:name="com.jaccdroid.xperiaparts.UsbMassStorage"
             android:exported="false" />
 
         <service
-            android:name="com.yoshino.parts.QSUltraDim"
+            android:name="com.jaccdroid.xperiaparts.QSUltraDim"
             android:icon="@drawable/ic_ultra_dim"
             android:label="@string/ultra_dim_name"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
@@ -118,11 +118,11 @@
         </service>
 
         <service
-            android:name="com.yoshino.parts.CrashWatchService"
+            android:name="com.jaccdroid.xperiaparts.CrashWatchService"
             android:exported="false" />
 
         <service
-            android:name="com.yoshino.parts.QSBugReport"
+            android:name="com.jaccdroid.xperiaparts.QSBugReport"
             android:icon="@drawable/ic_outline_bug_report_24"
             android:label="@string/bugreport_tile"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">

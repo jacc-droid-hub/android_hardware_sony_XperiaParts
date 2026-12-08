@@ -1,4 +1,4 @@
-package com.yoshino.parts;
+package com.jaccdroid.xperiaparts;
 
 import android.content.Context;
 import android.os.SystemProperties;

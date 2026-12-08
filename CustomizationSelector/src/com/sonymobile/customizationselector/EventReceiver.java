@@ -18,8 +18,8 @@ public class EventReceiver extends BroadcastReceiver {
     public static final String MODEM_STATUS = "cs_modem_status";
     public static final String MODEM_FORCED = "cs_modem_forced";
     public static final String AUTO_MODEM_PREF = "autoModem";
-    private static final String XPERIAPARTS_PACKAGE = "com.yoshino.parts";
-    private static final String ACTION_MODEM_STATUS_CHANGED = "com.yoshino.parts.action.MODEM_STATUS_CHANGED";
+    private static final String XPERIAPARTS_PACKAGE = "com.jaccdroid.xperiaparts";
+    private static final String ACTION_MODEM_STATUS_CHANGED = "com.jaccdroid.xperiaparts.action.MODEM_STATUS_CHANGED";
 
     private static final String OLD_CHANNEL_ID = "sony_modem";
     private static final int OLD_NOTIFICATION_ID = 1;

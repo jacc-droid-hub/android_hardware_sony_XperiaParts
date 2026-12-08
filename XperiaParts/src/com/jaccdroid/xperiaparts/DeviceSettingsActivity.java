@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.yoshino.parts;
+package com.jaccdroid.xperiaparts;
 
 import android.app.Activity;
 import android.app.Fragment;

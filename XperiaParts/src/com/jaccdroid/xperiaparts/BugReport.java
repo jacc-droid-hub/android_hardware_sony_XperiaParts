@@ -1,4 +1,4 @@
-package com.yoshino.parts;
+package com.jaccdroid.xperiaparts;
 
 import android.app.ActivityManager;
 import android.content.Context;
@@ -13,8 +13,8 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 
-import static com.yoshino.parts.Constants.AUTO_BUGREPORT;
-import static com.yoshino.parts.Constants.PERSIST_LOGS;
+import static com.jaccdroid.xperiaparts.Constants.AUTO_BUGREPORT;
+import static com.jaccdroid.xperiaparts.Constants.PERSIST_LOGS;
 
 /**
  * Captures full bug reports (dumpstate: logcat from every buffer, dmesg, the previous boot's

@@ -1,4 +1,4 @@
-package com.yoshino.parts;
+package com.jaccdroid.xperiaparts;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -27,7 +27,7 @@ public class CrashWatchService extends Service {
     private static final String TAG = "XperiaPartsCrashWatch";
     private static final String CHANNEL_ID = "crash_watch";
     private static final int NOTIFICATION_ID = 1;
-    private static final String ACTION_CAPTURE = "com.yoshino.parts.action.CAPTURE_BUGREPORT";
+    private static final String ACTION_CAPTURE = "com.jaccdroid.xperiaparts.action.CAPTURE_BUGREPORT";
 
     private final BroadcastReceiver mDropBoxReceiver = new BroadcastReceiver() {
         @Override

@@ -1,4 +1,4 @@
-package com.yoshino.parts;
+package com.jaccdroid.xperiaparts;
 
 import android.service.quicksettings.Tile;
 import android.service.quicksettings.TileService;

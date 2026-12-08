@@ -12,7 +12,7 @@
  * copies or substantial portions of the Software.
  */
 
-package com.yoshino.parts;
+package com.jaccdroid.xperiaparts;
 
 import android.app.Activity;
 import android.content.ContentResolver;

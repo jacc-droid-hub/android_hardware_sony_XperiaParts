@@ -12,7 +12,7 @@
  * copies or substantial portions of the Software.
  */
 
-package com.yoshino.parts;
+package com.jaccdroid.xperiaparts;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -45,8 +45,8 @@ public class UsbMassStorage extends Service {
     private static final String TAG = "XperiaPartsUms";
     private static final String CHANNEL_ID = "usb_mass_storage";
     private static final int NOTIFICATION_ID = 3;
-    static final String ACTION_START = "com.yoshino.parts.action.UMS_START";
-    static final String ACTION_STOP = "com.yoshino.parts.action.UMS_STOP";
+    static final String ACTION_START = "com.jaccdroid.xperiaparts.action.UMS_START";
+    static final String ACTION_STOP = "com.jaccdroid.xperiaparts.action.UMS_STOP";
 
     private static final String PROP_MODE = "sys.xperiaparts.ums";
     private static final String PROP_FILE = "sys.xperiaparts.ums.file";

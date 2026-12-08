@@ -12,13 +12,13 @@
  * copies or substantial portions of the Software.
  */
 
-package com.yoshino.parts;
+package com.jaccdroid.xperiaparts;
 
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.os.SystemProperties;
 
-import static com.yoshino.parts.Constants.*;
+import static com.jaccdroid.xperiaparts.Constants.*;
 
 /**
  * What this device supports. Each device declares its sysfs nodes with

@@ -1,4 +1,4 @@
-package com.yoshino.parts;
+package com.jaccdroid.xperiaparts;
 
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -10,7 +10,7 @@ public class ModemEventReceiver extends BroadcastReceiver {
 
     // Sent by CustomizationSelector after it publishes what the switcher applied
     public static final String ACTION_MODEM_STATUS_CHANGED =
-            "com.yoshino.parts.action.MODEM_STATUS_CHANGED";
+            "com.jaccdroid.xperiaparts.action.MODEM_STATUS_CHANGED";
 
     @Override
     public void onReceive(Context context, Intent intent) {

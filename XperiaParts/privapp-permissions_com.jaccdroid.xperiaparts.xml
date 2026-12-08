@@ -13,7 +13,7 @@
   -->
 
 <permissions>
-    <privapp-permissions package="com.yoshino.parts">
+    <privapp-permissions package="com.jaccdroid.xperiaparts">
         <permission name="android.permission.RECEIVE_BOOT_COMPLETED" />
         <permission name="android.permission.WRITE_SETTINGS" />
         <permission name="android.permission.DUMP" />
