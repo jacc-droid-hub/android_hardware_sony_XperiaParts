@@ -40,6 +40,7 @@ final class CsModem {
     private static final String EXTRA_MODEM = "modem";
     private static final String MODEM_DIR = "/system/etc/customization/modem/";
     private static final String SUFFIX = "_tar.mbn";
+    private static final String DSDS_TAG = "_dsds_";
 
     private CsModem() {}
 
@@ -54,8 +55,19 @@ final class CsModem {
         if (files == null)
             return profiles;
         Arrays.sort(files);
-        for (String file : files)
+        // nile ships both the single- and dual-SIM (amss_fsg_<device>_dsds_*) sets: like
+        // CustomizationSelector, offer only the one matching this phone's SIM slots
+        boolean single = false, dual = false;
+        for (String file : files) {
+            if (file.contains(DSDS_TAG)) dual = true; else single = true;
+        }
+        final String config = SystemProperties.get("persist.radio.multisim.config", "");
+        final boolean wantDual = "dsds".equals(config) || "dsda".equals(config);
+        for (String file : files) {
+            if (single && dual && file.contains(DSDS_TAG) != wantDual)
+                continue;
             profiles.add(new Modem.Profile(file, label(file)));
+        }
         return profiles;
     }
 

@@ -27,6 +27,35 @@ public class ModemSwitcher {
     private static final String RESET_MODEM_ST2 = "reset_modemst2";
 
     public static final String MODEM_FS_PATH = Environment.getRootDirectory() + "/etc/customization/modem/";
+
+    // Dual-SIM configs are named amss_fsg_<device>_dsds_*_tar.mbn. A device that ships both the
+    // single- and the dual-SIM sets (nile) only offers the set matching its SIM slots.
+    private static final String DSDS_TAG = "_dsds_";
+
+    /** Whether the hardware has two SIM slots (nile sets this from /proc/cei_simslot_id). */
+    public static boolean isDualSim() {
+        String config = SystemProperties.get("persist.radio.multisim.config", "");
+        return "dsds".equals(config) || "dsda".equals(config);
+    }
+
+    /** Drop the configs of the other SIM slot count, if both kinds are present. */
+    static String[] forThisHardware(String[] names) {
+        boolean single = false, dual = false;
+        for (String n : names) {
+            if (n.contains(DSDS_TAG)) dual = true; else single = true;
+        }
+        if (!single || !dual)
+            return names;
+        boolean wantDual = isDualSim();
+        return Arrays.stream(names).filter(n -> n.contains(DSDS_TAG) == wantDual).toArray(String[]::new);
+    }
+
+    /** The other set's counterpart of a config name (amss_fsg_x_tar.mbn <-> amss_fsg_x_dsds_tar.mbn). */
+    private static String otherSimCount(String name) {
+        return name.contains(DSDS_TAG) ? name.replaceFirst(DSDS_TAG, "_")
+                : name.replaceFirst("^(amss_fsg_[^_]+)_", "$1" + DSDS_TAG);
+    }
+
     public static final String MODEM_REPORT_FILE = "/cache/modem/modem_switcher_report";
     public static final String MODEM_STATUS_FILE = "/cache/modem/modem_switcher_status";
     // Switchers that write no status file (nile's Pie one) report "<status>,<modem>" here instead
@@ -158,6 +187,8 @@ public class ModemSwitcher {
                 mCachedModemConfigurations = new String[]{SINGLE_MODEM_FS};
             } else {
                 String[] modemFiles = modemsDir.list(new ModemFilter(lookupSymlinkTarget(RESET_MODEM_ST1), lookupSymlinkTarget(RESET_MODEM_ST2)));
+                if (modemFiles != null)
+                    modemFiles = forThisHardware(modemFiles);
                 if (modemFiles != null && modemFiles.length > 0) {
                     Arrays.sort(modemFiles, Comparator.comparingInt(String::length));
                     for (int i = 0; i < modemFiles.length; i++)
@@ -179,9 +210,14 @@ public class ModemSwitcher {
             if (!def.exists())
                 return null;
             File target = def.getCanonicalFile();
-            if (target.getName().equals(DEFAULT_MODEM))
+            String name = target.getName();
+            if (name.equals(DEFAULT_MODEM))
                 return null;
-            return MODEM_FS_PATH + target.getName();
+            // The "default" link names one set; on the other kind of hardware use its counterpart
+            String other = otherSimCount(name);
+            if (name.contains(DSDS_TAG) != isDualSim() && new File(MODEM_FS_PATH, other).exists())
+                name = other;
+            return MODEM_FS_PATH + name;
         } catch (IOException e) {
             return null;
         }
