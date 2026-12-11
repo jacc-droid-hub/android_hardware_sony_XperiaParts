@@ -4,8 +4,11 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 
-/** Keeps the MCFG "Sony Modem" notification current on SIM and airplane mode changes. */
-/** Keeps the modem config notification current: SIM, airplane mode and switcher changes. */
+/**
+ * Keeps the modem config notification current: SIM, airplane mode and switcher changes. On
+ * QCOM devices it first applies the forced profile or the IR.51/IR.92 fallback (SIM loaded =
+ * carrier config changed).
+ */
 public class ModemEventReceiver extends BroadcastReceiver {
 
     // Sent by CustomizationSelector after it publishes what the switcher applied
@@ -14,7 +17,16 @@ public class ModemEventReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context context, Intent intent) {
-        if (context != null)
-            Modem.notifyStatus(context);
+        if (context == null)
+            return;
+        if (Modem.type(context) == Modem.Type.QCOM) {
+            final PendingResult result = goAsync();
+            QcomModem.enforce(context, () -> {
+                Modem.notifyStatus(context);
+                result.finish();
+            });
+            return;
+        }
+        Modem.notifyStatus(context);
     }
 }

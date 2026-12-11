@@ -210,7 +210,9 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
                 });
                 break;
             case MCFG:
-                logs.setSummary(R.string.logs_mcfg_summary);
+            case QCOM:
+                logs.setSummary(type == Modem.Type.QCOM ? R.string.logs_qcom_summary
+                        : R.string.logs_mcfg_summary);
                 logs.setOnPreferenceClickListener(preference -> {
                     preference.getContext().startActivity(new Intent(preference.getContext(),
                             ModemLogActivity.class));

@@ -28,6 +28,7 @@
     <string name="logs">Logs</string>
     <string name="logs_summary">CustomizationSelector\'s log (cs.log)</string>
     <string name="logs_mcfg_summary">The modem switcher\'s and ModemConfig\'s messages since boot</string>
+    <string name="logs_qcom_summary">Modem profile changes made by XperiaParts since boot</string>
     <string name="logs_empty">Nothing logged since boot</string>
     <string name="cancel_button_label">Cancel</string>
     <string name="ultra_dim_name">Ultra-Dim</string>
@@ -59,7 +60,7 @@
     <string name="modem_status_radio_off">unknown (radio off)</string>
     <string name="modem_status_not_ready">not ready</string>
     <string name="modem_status_slot">SIM %1$d:</string>
-    <string name="modem_status_qcom_auto">automatic, by the modem from the SIM</string>
+    <string name="modem_status_qcom_auto">automatic, by the modem from the SIM (generic IR.51/IR.92 VoLTE for SIMs it has no profile for)</string>
     <string name="modem_status_none">none</string>
     <string name="modem_status_no_sim">none (no SIM)</string>
     <string name="modem_status_auto">automatic, from the SIM</string>
@@ -79,12 +80,15 @@
     <string name="modem_current">Current modem</string>
     <string name="modem_switch">Switch modem</string>
     <string name="modem_switch_restart">Pick a profile. The phone restarts and the modem loads it.</string>
+    <string name="modem_switch_qcom">Pick a profile for every SIM. The mobile network restarts for a moment while the modem loads it.</string>
     <string name="search_modem">Search modem</string>
     <string name="modem_verify_title">Verify modem selection</string>
     <string name="modem_verify_text">Apply %1$s? The phone restarts.</string>
     <string name="modem_reboot_title">Reboot to apply?</string>
     <string name="modem_reboot_message">The modem loads the new profile when the phone starts.</string>
     <string name="modem_reboot_now">Reboot now</string>
+    <string name="modem_verify_text_qcom">Apply %1$s? The mobile network restarts for a moment.</string>
+    <string name="modem_apply_now">Apply</string>
     <string name="modem_reboot_later">Later</string>
 
     <!-- Display -->

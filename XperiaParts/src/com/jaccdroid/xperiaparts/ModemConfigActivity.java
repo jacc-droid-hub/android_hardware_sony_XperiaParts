@@ -32,6 +32,8 @@ public class ModemConfigActivity extends Activity {
         setTitle(R.string.modem_config);
 
         ((TextView) findViewById(R.id.selection)).setText(Modem.selection(this));
+        if (Modem.type(this) == Modem.Type.QCOM)
+            ((TextView) findViewById(R.id.switch_hint)).setText(R.string.modem_switch_qcom);
         final String active = Modem.active(this, 0);
         ((TextView) findViewById(R.id.current_modem)).setText(active.isEmpty()
                 ? getString(R.string.modem_status_none) : active);
@@ -74,10 +76,17 @@ public class ModemConfigActivity extends Activity {
 
     /** Apply a forced config id, or automatic selection for null, then restart. */
     private void confirm(String what, String id) {
+        final boolean qcom = Modem.type(this) == Modem.Type.QCOM;
         new AlertDialog.Builder(this)
                 .setTitle(R.string.modem_verify_title)
-                .setMessage(getString(R.string.modem_verify_text, what))
-                .setPositiveButton(R.string.modem_reboot_now, (d, w) -> Modem.apply(this, id))
+                .setMessage(getString(qcom ? R.string.modem_verify_text_qcom
+                        : R.string.modem_verify_text, what))
+                .setPositiveButton(qcom ? R.string.modem_apply_now : R.string.modem_reboot_now,
+                        (d, w) -> {
+                            Modem.apply(this, id);
+                            if (qcom)
+                                finish();
+                        })
                 .setNegativeButton(R.string.cancel_button_label, null)
                 .show();
     }

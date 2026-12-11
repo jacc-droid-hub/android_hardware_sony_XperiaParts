@@ -35,7 +35,8 @@ import java.util.function.Consumer;
  * supply facts and apply a choice:
  * - CS: Sony's tar.mbn switcher, driven by CustomizationSelector (yoshino, nile)
  * - MCFG: the MCFG switcher, driven by XperiaParts (tama)
- * - QCOM: the modem picks its profile itself; status only (edo)
+ * - QCOM: the modem picks its profile itself; XperiaParts falls back to IR.51/IR.92 or forces
+ *   one through Qualcomm's RIL hook (edo)
  */
 public final class Modem {
 
@@ -69,12 +70,14 @@ public final class Modem {
     /** Whether a config can be picked (and so whether there's a notification to show). */
     public static boolean canSelect(Context context) {
         final Type type = type(context);
-        return type == Type.CS || type == Type.MCFG;
+        return type != Type.NONE;
     }
 
     public static List<Profile> profiles(Context context) {
         if (type(context) == Type.CS)
             return CsModem.profiles();
+        if (type(context) == Type.QCOM)
+            return QcomModem.profiles();
         final List<Profile> profiles = new ArrayList<>();
         for (McfgModem.Profile p : McfgModem.profiles())
             profiles.add(new Profile(p.id, p.label() + " (" + p.id + ")"));
@@ -83,8 +86,14 @@ public final class Modem {
 
     /** The active config for a slot, "" if none. One config for both slots on CS devices. */
     public static String active(Context context, int slot) {
-        return type(context) == Type.CS ? CsModem.active(context)
-                : McfgModem.label(McfgModem.activeProfile(slot));
+        switch (type(context)) {
+            case CS:
+                return CsModem.active(context);
+            case QCOM:
+                return QcomModem.active(slot);
+            default:
+                return McfgModem.label(McfgModem.activeProfile(slot));
+        }
     }
 
     public static boolean isForced(Context context) {
@@ -93,12 +102,20 @@ public final class Modem {
     }
 
     public static String forcedLabel(Context context) {
-        return type(context) == Type.CS ? CsModem.label(CsModem.forced(context))
-                : McfgModem.forcedId();
+        switch (type(context)) {
+            case CS:
+                return CsModem.label(CsModem.forced(context));
+            case QCOM:
+                return McfgModem.label(McfgModem.forcedId());
+            default:
+                return McfgModem.forcedId();
+        }
     }
 
     /** "automatic, from the SIM" or "forced to X". */
     public static String selection(Context context) {
+        if (type(context) == Type.QCOM)
+            return QcomModem.selection(context);
         return isForced(context)
                 ? context.getString(R.string.modem_status_forced, forcedLabel(context))
                 : context.getString(R.string.modem_status_auto);
@@ -157,7 +174,8 @@ public final class Modem {
 
     /**
      * Forces a profile, or automatic selection for null, and restarts the phone so the modem
-     * loads it (CustomizationSelector restarts it itself on CS devices).
+     * loads it (CustomizationSelector restarts it itself on CS devices). On QCOM devices the
+     * RIL switches the profile and only the modem restarts.
      */
     public static void apply(Context context, String id) {
         if (type(context) == Type.CS) {
@@ -168,6 +186,10 @@ public final class Modem {
             McfgModem.setAutomatic();
         else
             McfgModem.force(id);
+        if (type(context) == Type.QCOM) {
+            QcomModem.applyNow(context, () -> notifyStatus(context));
+            return;
+        }
         context.getSystemService(PowerManager.class).reboot(null);
     }
 

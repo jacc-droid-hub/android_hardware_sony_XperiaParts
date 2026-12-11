@@ -19,7 +19,8 @@ public class ModemLogActivity extends Activity {
 
     private static final String[] COMMAND = {
             "logcat", "-d", "-b", "main,system,radio", "-v", "time", "-s",
-            "modem-switcher:V", "ModemConfigReceiver:V", "XperiaPartsMcfg:V" };
+            "modem-switcher:V", "ModemConfigReceiver:V", "XperiaPartsMcfg:V",
+            "XperiaPartsQcomModem:V" };
 
     @Override
     protected void onCreate(Bundle bundle) {
