@@ -18,6 +18,10 @@
     android:versionCode="1"
     android:versionName="1.0">
 
+    <!-- Sent by CustomizationSelector (phone uid). Protected: only system apps may send it, and the
+         system stops logging "Sending non-protected broadcast" for it. -->
+    <protected-broadcast android:name="com.jaccdroid.xperiaparts.action.MODEM_STATUS_CHANGED" />
+
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.WRITE_SETTINGS" />
     <!-- Bug reports, and the dropbox broadcasts that trigger automatic ones -->

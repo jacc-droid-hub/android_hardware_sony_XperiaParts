@@ -5,6 +5,10 @@
     platformBuildVersionName="4.1.0.A.0.0"
     android:sharedUserId="android.uid.phone">
 
+    <!-- Sent by XperiaParts (system uid). Protected: only system apps may send it, and the system
+         stops logging "Sending non-protected broadcast" for it. -->
+    <protected-broadcast android:name="com.sonymobile.customizationselector.action.SET_MODEM" />
+
     <uses-permission android:name="android.permission.ACCESS_CACHE_FILESYSTEM" />
     <uses-permission android:name="android.permission.REBOOT" />
     <uses-permission android:name="android.permission.READ_PRIVILEGED_PHONE_STATE" />
