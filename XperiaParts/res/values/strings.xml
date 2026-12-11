@@ -50,7 +50,7 @@
     <string name="charge_limit_off">Off</string>
     <string name="charge_limit_entry">%1$d%% (resumes at %2$d%%)</string>
     <string name="charge_limit_off_summary">Charges to 100%</string>
-    <string name="charge_limit_summary">Stops charging at %1$d%% and starts again at %2$d%%. The battery percentage stays accurate</string>
+    <string name="charge_limit_summary">Stops charging at %1$d%% and starts again at %2$d%%</string>
     <!-- Modem (every device, see Modem.java) -->
     <string name="modem">Modem</string>
     <string name="modem_status">Modem status</string>
