@@ -3,6 +3,7 @@ package com.jaccdroid.xperiaparts;
 import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.os.SystemProperties;
 import android.telephony.SubscriptionInfo;
 import android.telephony.SubscriptionManager;
@@ -57,6 +58,12 @@ public final class QcomModem {
     private static final String ACTIVE_PROP = "sys.xperiaparts.modem_active_";
     /** Profile path last applied per slot this boot, so a profile that won't stick isn't retried. */
     private static final String TRIED_PROP = "sys.xperiaparts.modem_tried_";
+    /**
+     * The profile the modem picked itself for the SIM in a slot, "<ICCID> <path>": deactivating
+     * a profile doesn't make the modem pick again (it only does on a new SIM), so going back to
+     * automatic selects this one.
+     */
+    private static final String AUTO_PROP = "persist.sys.xperiaparts.modem_auto_";
 
     private static final ExecutorService sWorker = Executors.newSingleThreadExecutor();
 
@@ -128,6 +135,7 @@ public final class QcomModem {
                 final String active = activePath(hookClass, hook, slot);
                 if (active == null)
                     continue; // couldn't read it
+                rememberAuto(app, slot, active);
                 final String wanted = McfgModem.isForced() ? McfgModem.forcedId()
                         : (active.isEmpty() || UNMATCHED.contains(active) ? FALLBACK : active);
                 if (wanted.isEmpty() || wanted.equals(active))
@@ -152,8 +160,9 @@ public final class QcomModem {
 
     /**
      * A new choice in Modem config: allow one more try on every slot, then apply it. Back to
-     * automatic, the profile is deactivated so the modem picks one from the SIM again (and the
-     * fallback then applies as usual).
+     * automatic, each slot gets the profile the modem had picked itself for its SIM (then the
+     * fallback applies as usual); without one on record the current profile stays until the
+     * SIM changes.
      */
     public static void applyNow(Context context, Runnable done) {
         final Context app = context.getApplicationContext();
@@ -165,19 +174,50 @@ public final class QcomModem {
             return;
         }
         withHook(app, (hookClass, hook) -> {
-            // Takes the MBN type only: every slot at once
-            try {
-                final boolean ok = (Boolean) hookClass.getMethod("qcRilDeactivateConfigs",
-                        int.class).invoke(hook, MBN_TYPE_SW);
-                Log.i(TAG, "Back to automatic" + (ok ? "" : " (deactivating the profiles failed)"));
-            } catch (ReflectiveOperationException | RuntimeException e) {
-                Log.e(TAG, "Deactivating the profiles failed", e);
+            for (int slot = 0; slot < slots; slot++) {
+                if (SimStatus.unavailable(app, slot) != null)
+                    continue;
+                final String auto = rememberedAuto(app, slot);
+                final String active = activePath(hookClass, hook, slot);
+                if (auto.isEmpty()) {
+                    Log.w(TAG, "Slot " + slot + ": the modem's own choice for this SIM isn't known,"
+                            + " keeping " + McfgModem.label(active) + " until the SIM changes");
+                } else if (!auto.equals(active)) {
+                    Log.i(TAG, "Slot " + slot + ": back to automatic, " + McfgModem.label(active)
+                            + " -> " + McfgModem.label(auto));
+                    SystemProperties.set(TRIED_PROP + slot, auto);
+                    select(hookClass, hook, auto, slot);
+                }
             }
             return null;
         }, null, r -> {
             if (done != null)
                 done.run();
         });
+    }
+
+    /** Records what the modem picked itself (automatic mode, before any fallback of ours). */
+    private static void rememberAuto(Context context, int slot, String active) {
+        if (McfgModem.isForced() || active == null || active.isEmpty()
+                || active.equals(SystemProperties.get(TRIED_PROP + slot, "")))
+            return;
+        final String iccid = iccid(context, slot);
+        if (!iccid.isEmpty() && !(iccid + " " + active).equals(SystemProperties.get(AUTO_PROP + slot, "")))
+            SystemProperties.set(AUTO_PROP + slot, iccid + " " + active);
+    }
+
+    /** The modem's own choice for the SIM now in the slot, "" if not on record. */
+    private static String rememberedAuto(Context context, int slot) {
+        final String iccid = iccid(context, slot);
+        final String value = SystemProperties.get(AUTO_PROP + slot, "");
+        return !iccid.isEmpty() && value.startsWith(iccid + " ")
+                ? value.substring(iccid.length() + 1) : "";
+    }
+
+    private static String iccid(Context context, int slot) {
+        final SubscriptionInfo info = context.getSystemService(SubscriptionManager.class)
+                .getActiveSubscriptionInfoForSimSlotIndex(slot);
+        return info != null && info.getIccId() != null ? info.getIccId() : "";
     }
 
     private static boolean select(Class<?> hookClass, Object hook, String path, int slot) {
@@ -187,10 +227,17 @@ public final class QcomModem {
             return false;
         }
         try {
+            // Both take a SIM bitmask (1 = slot 0, 2 = slot 1), unlike qcRilGetConfig's slot index
             final boolean selected = (Boolean) hookClass.getMethod("qcRilSelectConfig",
-                    String.class, int.class, int.class).invoke(hook, id, slot, MBN_TYPE_SW);
-            final boolean activated = selected && (Boolean) hookClass.getMethod(
-                    "qcRilActivateConfig", int.class, int.class).invoke(hook, slot, MBN_TYPE_SW);
+                    String.class, int.class, int.class).invoke(hook, id, 1 << slot, MBN_TYPE_SW);
+            // Select returns once the RIL has queued it; the modem confirms later, and activating
+            // before that fails. Give it a moment, then retry for a few seconds.
+            boolean activated = false;
+            final Method activate = hookClass.getMethod("qcRilActivateConfig", int.class, int.class);
+            for (int attempt = 0; selected && !activated && attempt < 5; attempt++) {
+                SystemClock.sleep(attempt == 0 ? 1000 : 2000);
+                activated = (Boolean) activate.invoke(hook, 1 << slot, MBN_TYPE_SW);
+            }
             if (!activated)
                 Log.e(TAG, "Slot " + slot + ": couldn't " + (selected ? "activate " : "select ")
                         + McfgModem.label(path));
@@ -265,6 +312,7 @@ public final class QcomModem {
         final String path = activePath(hookClass, hook, slot);
         if (path == null)
             return context.getString(R.string.modem_status_unavailable);
+        rememberAuto(context, slot, path);
         if (path.isEmpty())
             return context.getString(R.string.modem_status_none);
         return path.startsWith("mcfg_sw/") ? McfgModem.label(path) : path;
