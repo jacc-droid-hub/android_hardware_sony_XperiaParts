@@ -64,6 +64,8 @@ public class Constants {
     public static final String AGING_MAX_MV_PROP = "ro.vendor.xperiaparts.aging.max_mv";
     public static final String AGING_MIN_MV_PROP = "ro.vendor.xperiaparts.aging.min_mv";
     public static final String LRC_DIR_PROP = "ro.vendor.xperiaparts.lrc.dir";
+    // Offer the 70 % limit even with aging profiles (a device whose lowest profile is still high)
+    public static final String LRC_LOW_PROP = "ro.vendor.xperiaparts.lrc.low";
 
     public static final String CS_PACKAGE_NAME = "com.sonymobile.customizationselector";
 }

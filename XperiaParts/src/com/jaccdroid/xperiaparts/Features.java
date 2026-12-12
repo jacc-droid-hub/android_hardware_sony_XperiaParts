@@ -60,6 +60,14 @@ public final class Features {
         return !SystemProperties.get(LRC_DIR_PROP, "").isEmpty();
     }
 
+    /**
+     * The 70 % charge limit: always on single-profile devices; others opt in with
+     * ro.vendor.xperiaparts.lrc.low when their lowest profile doesn't go low enough.
+     */
+    public static boolean hasLowChargeLimit() {
+        return !hasAgingProfiles() || SystemProperties.getBoolean(LRC_LOW_PROP, false);
+    }
+
     public static boolean hasCustomizationSelector(Context context) {
         try {
             context.getPackageManager().getPackageInfo(CS_PACKAGE_NAME, 0);

@@ -19,7 +19,8 @@ on property:sys.boot_completed=1 && property:sys.xperiaparts.ultradim=*
 # Charge limit (Battery > Charge limit), persist.sys.xperiaparts.charge_limit:
 #  off / 80 / 75 / 70: Sony's LRC stops charging at that percentage, resumes 5 % lower
 # Devices declare ro.vendor.xperiaparts.aging.{node,min} (if they have aging profiles) and
-# ro.vendor.xperiaparts.lrc.dir (the power_supply dir with lrc_*). Applied again after boot,
+# ro.vendor.xperiaparts.lrc.dir (the power_supply dir with lrc_*), and lrc.low=true to offer 70 %
+# with aging profiles. Applied again after boot,
 # since the device's own rc starts charge_service and resets LRC during boot.
 on property:persist.sys.xperiaparts.charge=stock
     start charge_service

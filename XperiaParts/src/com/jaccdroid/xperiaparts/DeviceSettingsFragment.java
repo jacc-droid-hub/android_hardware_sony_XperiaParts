@@ -242,7 +242,8 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
      * Charge profile: stock (Sony's charge_service lowers the profile as the battery ages) or the
      * highest or lowest stock profile forced; greyed out with one profile (XA2). Charge limit:
      * Sony's LRC stops charging at 80/75 % (plus 70 % on single-profile devices, about what the
-     * lowest profile plus 80 % gives elsewhere). Applied by init.xperiaparts.rc.
+     * lowest profile plus 80 % gives elsewhere, and on devices that set
+     * ro.vendor.xperiaparts.lrc.low). Applied by init.xperiaparts.rc.
      */
     private void setUpChargeProfile() {
         final boolean aging = Features.hasAgingProfiles();
@@ -296,7 +297,8 @@ public class DeviceSettingsFragment extends PreferenceFragment implements Prefer
         final List<CharSequence> values = new ArrayList<>();
         entries.add(getString(R.string.charge_limit_off));
         values.add("off");
-        for (int pct : aging ? new int[] { 80, 75 } : new int[] { 80, 75, 70 }) {
+        for (int pct : Features.hasLowChargeLimit() ? new int[] { 80, 75, 70 }
+                : new int[] { 80, 75 }) {
             entries.add(getString(R.string.charge_limit_entry, pct, pct - 5));
             values.add(String.valueOf(pct));
         }
